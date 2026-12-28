@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "org.asyakde.launcher",
+    "Name": "System Menu",
+    "Description": "The theme's mark at the left of the bar: About This Computer, System Settings, Discover, Recent Items, Force Quit, sleep, restart, shut down, lock and log out.",
+    "Icon": "asya-kde-mark-symbolic",
+    "Category": "Application Launchers",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/asya-kde"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

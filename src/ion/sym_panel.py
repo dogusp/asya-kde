@@ -12,7 +12,7 @@ from sym_status_kit import arc, body, box, circle, ev, line, polar, rr
 # The Control Center's glyph, as drawn on the Control Center canvas (2026-12-21, the user: "that icon,
 # it is great"): two switches, the upper one off (an outline, its knob at the right), the lower one
 # on (filled, its knob cut out at the left). Shapes copied from the canvas, the outline as a ring.
-@symbolic("control-center", ["my-kde-control-center"], group="panel")
+@symbolic("control-center", ["asya-kde-control-center"], group="panel")
 def control_center(s):
     box(s, .8, 1.3, 15.2, 14)
     ev(s, rr(.8, 1.3, 14.4, 6.4, 3.2) + rr(2.2, 2.7, 11.6, 3.6, 1.8))
@@ -21,7 +21,7 @@ def control_center(s):
 
 
 # Dark/Light in the Control Center: a ring, its left half filled (the canvas's glyph)
-@symbolic("appearance", ["my-kde-appearance"], group="panel")
+@symbolic("appearance", ["asya-kde-appearance"], group="panel")
 def appearance(s):
     box(s, .8, .8, 15.2, 15.2)
     ev(s, circle(8, 8, 7.2) + circle(8, 8, 5.8))
@@ -30,7 +30,7 @@ def appearance(s):
 
 # Bluetooth's rune alone, for the Control Center's round switch (the canvas's glyph); the tray's
 # Bluetooth glyphs are badges with the rune cut out, which a switch's circle cannot hold
-@symbolic("rune-bluetooth", ["my-kde-bluetooth"], group="panel")
+@symbolic("rune-bluetooth", ["asya-kde-bluetooth"], group="panel")
 def rune_bluetooth(s):
     box(s, 3.7, 1.2, 12.3, 14.8)
     line(s, "M4.5 5l7 6-3.5 3V2l3.5 3-7 6")
@@ -81,7 +81,7 @@ def grid(s):
 # The theme's mark, at the left of the bar, where it opens the system menu (2026-12-21, option A of
 # six the user was shown): an orbit with an ion on it, the palette's and the icon set's name. The
 # ring stops short of the ion on both sides, so the two read apart at 16 px.
-@symbolic("mark", ["my-kde-mark"], group="panel")
+@symbolic("mark", ["asya-kde-mark"], group="panel")
 def mark(s):
     box(s, 1, 1, 15, 15)
     ion = 45                                  # the ion's angle, clockwise from twelve

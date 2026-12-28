@@ -1,17 +1,21 @@
-# my-kde
+# Asya KDE
 
-[![CI](https://github.com/dogusp/my-kde/actions/workflows/ci.yml/badge.svg)](https://github.com/dogusp/my-kde/actions/workflows/ci.yml)
+[![CI](https://github.com/dogusp/asya-kde/actions/workflows/ci.yml/badge.svg)](https://github.com/dogusp/asya-kde/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
 A developer-friendly KDE Plasma 6 theme, written end to end in this repo for long days at the screen,
 in macOS's colours, dark and light, with its glass on the bar and Plasma's popups:
 colours, Plasma style, window decoration, application style, icons, terminal, editors and IDEs (Kate,
 VS Code, JetBrains IDEs), wallpaper, fonts and the top bar widgets all come from one palette
-(`palette/my-kde.json`). The icons are the theme's own set, Ion, drawn in code from the same
+(`palette/asya-kde.json`). The icons are the theme's own set, Ion, drawn in code from the same
 palette: one frame for every app, one grid for every symbol, folders and file types to match, with
 Ubuntu's Yaru beneath for names Ion has not drawn yet. The fonts are Ubuntu Sans from Ubuntu 26.04,
 kept in the repository as Ubuntu ships them. No store downloads, no Kvantum, no
 third-party widgets.
+
+This is a theme for Fedora's KDE Plasma; it is not part of Asya, the Linux distribution by the same author.
+Until version 3.0.0 it was called my-kde: over such an install, `./install.sh` moves everything to the new
+name and keeps your settings and panels.
 
 Made for development work: syntax colours shared by Kate, VS Code and JetBrains IDEs, Dolphin set up
 as a two-pane commander with Midnight Commander keys, Konsole in the same colours, Ubuntu Sans Mono for code.
@@ -25,7 +29,7 @@ Settings › Colours & Themes › Colours, which switches to the nearest of the 
 
 | Dark | Light |
 | --- | --- |
-| ![my-kde, dark](docs/screenshots/dark.jpg) | ![my-kde, light](docs/screenshots/light.jpg) |
+| ![Asya KDE, dark](docs/screenshots/dark.jpg) | ![Asya KDE, light](docs/screenshots/light.jpg) |
 
 ## Icons: Ion
 
@@ -89,10 +93,10 @@ logo inside Ion's one frame; the apps that take a colour theme get ours too.
 ## Install and update
 
 ```bash
-git clone https://github.com/dogusp/my-kde.git
-cd my-kde
+git clone https://github.com/dogusp/asya-kde.git
+cd asya-kde
 ./install.sh              # first install and every update are the same command
-./install.sh --layout     # once: replace your panels with the my-kde top bar (old layout is backed up)
+./install.sh --layout     # once: replace your panels with Asya KDE's bars (old layout is backed up)
 ```
 
 | Command | What it does |
@@ -111,7 +115,7 @@ cd my-kde
 | `./install.sh --uninstall --system` | the same, and put the login screen back |
 
 Everything goes to `~/.local/share` and `~/.config`; only `--system` needs root. State lives in
-`~/.local/state/my-kde/`:
+`~/.local/state/asya-kde/`:
 
 - `manifest`: every file and folder the install wrote
 - `backup`: every setting it changed, with the value it had before
@@ -175,25 +179,25 @@ tray's settings (Entries) take it off again.
 
 | Component | Source | Installs to |
 | --- | --- | --- |
-| fonts (Ubuntu Sans, Ubuntu Sans Mono; Ubuntu Font Licence) | `src/fonts/` | `~/.local/share/fonts/my-kde/` |
-| colors | generated | `~/.local/share/color-schemes/my-kde.colors` |
-| plasma (panel, popups, tooltips) | generated | `~/.local/share/plasma/desktoptheme/my-kde/` |
-| decoration (Aurorae: square, no outline, frame or shadow; round window buttons with Yaru's glyphs) | generated | `~/.local/share/aurorae/themes/my-kde/` |
-| appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/`, and `~/.var/app/<id>/data/union/styles/` for KDE Flatpaks |
-| icons (Ion, our own set, in both variants; under it Ubuntu's Yaru 26.04, its accent themes and the `my-kde-symbolic` layer; one index theme per variant) | `src/ion/`, `tools/ion.py`, `src/yaru/` | `~/.local/share/icons/` |
-| cursors (macOS's pointer: ful1e5's "macOS" cursors, GPL-3.0, as released; chosen once) | `src/cursors/` | `~/.icons/my-kde-macos/` (Plasma's cursor settings look in `~/.icons`, not `~/.local/share/icons`) |
-| gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/my-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css`, a read-only grant of both folders in `~/.local/share/flatpak/overrides/global` |
+| fonts (Ubuntu Sans, Ubuntu Sans Mono; Ubuntu Font Licence) | `src/fonts/` | `~/.local/share/fonts/asya-kde/` |
+| colors | generated | `~/.local/share/color-schemes/asya-kde.colors` |
+| plasma (panel, popups, tooltips) | generated | `~/.local/share/plasma/desktoptheme/asya-kde/` |
+| decoration (Aurorae: square, no outline, frame or shadow; round window buttons with Yaru's glyphs) | generated | `~/.local/share/aurorae/themes/asya-kde/` |
+| appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/asya-kde/`, and `~/.var/app/<id>/data/union/styles/` for KDE Flatpaks |
+| icons (Ion, our own set, in both variants; under it Ubuntu's Yaru 26.04, its accent themes and the `asya-kde-symbolic` layer; one index theme per variant) | `src/ion/`, `tools/ion.py`, `src/yaru/` | `~/.local/share/icons/` |
+| cursors (macOS's pointer: ful1e5's "macOS" cursors, GPL-3.0, as released; chosen once) | `src/cursors/` | `~/.icons/asya-kde-macos/` (Plasma's cursor settings look in `~/.icons`, not `~/.local/share/icons`) |
+| gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/asya-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css`, a read-only grant of both folders in `~/.local/share/flatpak/overrides/global` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
-| vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `mykde.my-kde-theme`, through the editor's own `--install-extension` |
-| wallpaper (Obsidian: desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
+| vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `asyakde.asya-kde-theme`, through the editor's own `--install-extension` |
+| wallpaper (Obsidian: desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/asya-kde/` |
 | plasmoids (the top bar's widgets, the task bar, the system menu and Force Quit) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
-| switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
-| dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files; the sidebar's style sheet (`~/.local/share/my-kde/dolphin/`), Dolphin's menu entry with it and a drop-in for `plasma-dolphin.service` |
-| jetbrains (JetBrains IDEs, if any has run) | generated | a theme plugin, `my-kde-theme.jar`, in each IDE's plugins folder |
-| apps (Freelens, Teams for Linux, KeePassXC, Firefox, Chrome, if present) | generated | `~/.local/share/my-kde/apps/`, Freelens' `themes/my-kde.yaml`, Teams' `themes/my-kde/`, Firefox's `chrome/userChrome.css` and `user.js` (a marked block each), one setting each in the others' own config |
-| follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
-| lookandfeel (defaults, the layout of both bars, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
+| switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/asya-kde/` |
+| dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files; the sidebar's style sheet (`~/.local/share/asya-kde/dolphin/`), Dolphin's menu entry with it and a drop-in for `plasma-dolphin.service` |
+| jetbrains (JetBrains IDEs, if any has run) | generated | a theme plugin, `asya-kde-theme.jar`, in each IDE's plugins folder |
+| apps (Freelens, Teams for Linux, KeePassXC, Firefox, Chrome, if present) | generated | `~/.local/share/asya-kde/apps/`, Freelens' `themes/asya-kde.yaml`, Teams' `themes/asya-kde/`, Firefox's `chrome/userChrome.css` and `user.js` (a marked block each), one setting each in the others' own config |
+| follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/asya-kde/follow/`, `~/.config/systemd/user/asya-kde-follow.{path,service}` |
+| lookandfeel (defaults, the layout of both bars, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.asyakde.desktop/` |
 
 Panel applets look an icon up in the Plasma style's `icons/*.svg` before the icon theme, and would
 fall back to Breeze's there: the Plasma style carries an empty file for each, so the tray takes
@@ -221,7 +225,7 @@ The lock screen is Plasma's own, dressed by the theme: the Obsidian wallpaper, o
 icons. It looks the same in both variants, light text on the blurred wallpaper, as the logout and
 login screens do.
 
-VS Code gets "My KDE Dark" and "My KDE Light", built from the palette with Kate's syntax colours. The
+VS Code gets "Asya KDE Dark" and "Asya KDE Light", built from the palette with Kate's syntax colours. The
 install picks the one for the active variant in `settings.json` and sets `window.titleBarStyle` to
 `native`, so KDE draws VS Code's title bar with the theme's window buttons like every other window
 (only when that file is plain JSON, without comments; otherwise choose both under *Preferences*).
@@ -229,7 +233,7 @@ install picks the one for the active variant in `settings.json` and sets `window
 installed.
 
 JetBrains IDEs (PyCharm, RustRover, IntelliJ IDEA, CLion, GoLand and the rest; Flatpak too) get a
-theme plugin with "My KDE Dark" and "My KDE Light": the interface on top of JetBrains' own Islands
+theme plugin with "Asya KDE Dark" and "Asya KDE Light": the interface on top of JetBrains' own Islands
 theme, the editor and console in the palette's colours, the same syntax colours as Kate and VS Code.
 The install drops the plugin into every IDE that has run once and selects the theme; the IDE then
 follows Plasma's dark/light switch by itself. Nothing else in the IDE (fonts, keymap, plugins) is
@@ -241,11 +245,11 @@ or pick "none" under *Choose where to get updates from*.
 Other apps that draw themselves get the palette where they can take it (component `apps`; each only
 if installed, the Flatpak too):
 
-- **Freelens** gets a theme, "My KDE", with both variants (`~/.config/Freelens/themes/my-kde.yaml`),
+- **Freelens** gets a theme, "Asya KDE", with both variants (`~/.config/Freelens/themes/asya-kde.yaml`),
   selected with the variant following the system. Freelens keeps its settings in memory, so the
   selection is written only while it is closed: quit it and run `./install.sh apps`, or pick
-  *My KDE* under *Preferences › Personalization › Theme*. Its window buttons are its own.
-- **Teams for Linux** gets a user theme (`themes/my-kde/`) over Teams' Fluent colours, following
+  *Asya KDE* under *Preferences › Personalization › Theme*. Its window buttons are its own.
+- **Teams for Linux** gets a user theme (`themes/asya-kde/`) over Teams' Fluent colours, following
   the system's dark or light, and its one-colour tray icon (white on the dark bar, black on the
   light one). Both are read at start: quit Teams from the tray and open it again.
   A tray icon of your own (Teams' App Icon menu, `tray.icon`) follows dark and light too when it
@@ -322,7 +326,7 @@ the normal install, asks for `sudo` once):
   greeter's own `kdeglobals` and `plasmarc` (`/var/lib/plasmalogin/.config/`);
 - sets the Obsidian wallpaper as the login wallpaper (`/etc/plasmalogin.conf`, `[Greeter]`).
 
-What it changes is backed up once in `/var/lib/my-kde`; `./install.sh --uninstall --system` puts the
+What it changes is backed up once in `/var/lib/asya-kde`; `./install.sh --uninstall --system` puts the
 login screen back exactly as it was. The login screen keeps its own copy, so after updating the
 theme run `--system` again (the normal install reminds you).
 
@@ -332,7 +336,7 @@ theme run `--system` again (the normal install reminds you).
 fine grain, no colour, so it sits under every accent. One picture for the desktop, the lock screen
 and the login screen in both variants.
 
-It is drawn from the palette (the `wallpaper` block of `palette/my-kde.json`), not photographed.
+It is drawn from the palette (the `wallpaper` block of `palette/asya-kde.json`), not photographed.
 Python's standard library can neither blur nor write JPEG, so `tools/render-wallpaper.sh` renders it
 once (a headless Chrome or Chromium, 3840x2160, saved with ImageMagick; development tools only,
 install never needs them) into `src/wallpaper/obsidian.jpg`, which is committed; `tools/check.py` fails if the palette changed and the picture was not rendered again.
@@ -341,7 +345,7 @@ Details in `src/wallpaper/SOURCE.md`.
 ## Development
 
 ```
-palette/my-kde.json   design tokens: colours, fonts, radii, opacity (the only place a colour is written)
+palette/asya-kde.json   design tokens: colours, fonts, radii, opacity (the only place a colour is written)
 src/<component>/      hand-written sources and templates, with {{tokens}} from the palette
 tools/build.py        palette + src -> build/ (standard library only, deterministic)
 tools/check.py        static checks: palette, contrast (both variants), no hand-written colours, deterministic build, every output parses
@@ -380,10 +384,10 @@ changed.
   themes, the fonts and the follower, and says what to run for each finding.
 - Panels broken: `./install.sh --uninstall` puts the old panels back (only if `--layout` replaced
   them). By hand:
-  `cp ~/.local/state/my-kde/plasma-org.kde.plasma.desktop-appletsrc.orig ~/.config/plasma-org.kde.plasma.desktop-appletsrc`
+  `cp ~/.local/state/asya-kde/plasma-org.kde.plasma.desktop-appletsrc.orig ~/.config/plasma-org.kde.plasma.desktop-appletsrc`
   then `systemctl --user restart plasma-plasmashell`.
-- Widget errors: `journalctl --user -u plasma-plasmashell -b | grep -i mykde`.
-- A theme switch in System Settings that did not reach every component: `journalctl --user -t my-kde-follow`
+- Widget errors: `journalctl --user -u plasma-plasmashell -b | grep -i asyakde`.
+- A theme switch in System Settings that did not reach every component: `journalctl --user -t asya-kde-follow`
   shows what the follower did; `./install.sh` applies everything again.
 - Locked out of a session: switch to a TTY with `Ctrl+Alt+F3`, log in,
   run `loginctl unlock-session <id>` (`loginctl list-sessions` shows the id).

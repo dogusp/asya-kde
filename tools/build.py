@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build every my-kde component from palette/my-kde.json into build/.
+"""Build every asya-kde component from palette/asya-kde.json into build/.
 
 Standard library only. Output is deterministic: the same palette and sources
 always give byte-identical files, so install.sh can skip unchanged ones.
@@ -28,12 +28,12 @@ BUILD = os.path.join(ROOT, "build")
 # --------------------------------------------------------------------------
 # helpers
 
-LNF_ID = "org.mykde.desktop"
+LNF_ID = "org.asyakde.desktop"
 LIGHTNESS = ("dark", "light")
 
 
 def _palette_json():
-    with open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "palette", "asya-kde.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -143,8 +143,8 @@ def accent_tokens(base, c, lightness, d):
 def load_palette(variant="dark"):
     """The palette for one variant: "dark" or "light", with an accent's name after a dash unless it
     is the default ("dark-blue"). Dark is the palette's own colours; light replaces colours, ANSI and
-    roles. Each variant gets its own package name (my-kde, my-kde-light, my-kde-blue,
-    my-kde-light-blue) and look-and-feel id. Roles name a colour by its job (editor: the terminal
+    roles. Each variant gets its own package name (asya-kde, asya-kde-light, asya-kde-blue,
+    asya-kde-light-blue) and look-and-feel id. Roles name a colour by its job (editor: the terminal
     and text editor surface)."""
     p = _palette_json()
     lightness, _, accent = variant.partition("-")
@@ -163,8 +163,8 @@ def load_palette(variant="dark"):
         p["yaru"] += ["Yaru-dark", "Yaru"] if lightness == "dark" else ["Yaru"]
     p["lnf_id"] = LNF_ID
     p["family_id"] = p["name"]   # the id of what every variant shares (the wallpaper package)
-    # the family name ("My KDE") labels what every variant shares (Alt+Tab, the wallpaper, the VS Code
-    # extension); every per-variant package shows its variant too ("My KDE Dark Orange")
+    # the family name ("Asya KDE") labels what every variant shares (Alt+Tab, the wallpaper, the VS Code
+    # extension); every per-variant package shows its variant too ("Asya KDE Dark Orange")
     p["family_name"] = p["display_name"]
     p["display_name"] = "%s %s %s" % (p["family_name"], lightness.capitalize(), p["accent_label"])
     if lightness != "dark":
@@ -462,7 +462,7 @@ def build_konsole(p):
 
 # A tab's close button in the window buttons' language (2026-12-21, the user: one standard in every
 # tab bar): a 16 px circle in the text colour at state.title_button, there at rest too, hover or press
-# on top, and a small x inside it: Ion's my-kde-button-close, the one drawing (Union's tabs show that
+# on top, and a small x inside it: Ion's asya-kde-button-close, the one drawing (Union's tabs show that
 # icon). Drawn here where the theme draws the button itself: JetBrains.
 def _button_close():
     sys.path.insert(0, os.path.join(ROOT, "src", "ion"))
@@ -481,7 +481,7 @@ def tab_close_svg(p, state, size=16):
 
 def tab_close_scale():
     """GTK cannot swap a tab's close icon from CSS, so it scales the app's own x (Ion's window-close,
-    corner to corner of the 16 grid) down to the span of my-kde-button-close's"""
+    corner to corner of the 16 grid) down to the span of asya-kde-button-close's"""
     x, width = _button_close()
     xs = [float(v) for v in x.replace("M", " ").split()[0::2]]
     return (max(xs) - min(xs) + width) / 16
@@ -1394,8 +1394,8 @@ def build_wallpaper(p):
 
 
 # --------------------------------------------------------------------------
-# icons: Ion, the theme's own set (src/ion, built by tools/ion.py into my-kde-ion and
-# my-kde-ion-light), first; then, for every name Ion does not draw yet, Ubuntu's Yaru. Each variant's
+# icons: Ion, the theme's own set (src/ion, built by tools/ion.py into asya-kde-ion and
+# asya-kde-ion-light), first; then, for every name Ion does not draw yet, Ubuntu's Yaru. Each variant's
 # theme is an index.theme only: Ion in its material, the symbolic layer (Yaru's monochrome icons in the text colour, made at install by src/yaru/yaru.py
 # from Ubuntu's own package kept in src/yaru), then the variant's Yaru themes, then Breeze for the
 # KDE-only names Yaru has nothing for.
@@ -1420,13 +1420,13 @@ def build_icons(p):
     ion.build_accent(out, p["colors"]["accent"], p["key"])
     titles = dict(ion.CONTEXTS, apps="Applications")
     ctxs = sorted(set(ctxs) | ion.copy_longer_names(
-        os.path.join(BUILD, "icons", "my-kde-ion" if p["variant"] == "dark" else "my-kde-ion-light"), out))
+        os.path.join(BUILD, "icons", "asya-kde-ion" if p["variant"] == "dark" else "asya-kde-ion-light"), out))
     folders = [s for x in ctxs for s in (
         ("%s/32" % x, [("Size", "32"), ("MinSize", "8"), ("MaxSize", "32"), ("Type", "Scalable"), ("Context", titles[x])]),
         ("%s/scalable" % x, [("Size", "128"), ("MinSize", "33"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", titles[x])]))]
     write(os.path.join(out, "index.theme"), ini([("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
-        ("Inherits", ",".join(["my-kde-ion" if p["variant"] == "dark" else "my-kde-ion-light", "my-kde-symbolic"] + p["yaru"] + breeze + ["hicolor"])),
+        ("Inherits", ",".join(["asya-kde-ion" if p["variant"] == "dark" else "asya-kde-ion-light", "asya-kde-symbolic"] + p["yaru"] + breeze + ["hicolor"])),
         ("Directories", "symbolic/22,symbolic/22@2x,symbolic/22@3x," + "".join("%s/32,%s/scalable," % (x, x) for x in ctxs) + "scalable/apps,symbolic"), ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
     ]), ("scalable/apps", [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"),
                            ("Context", "Applications")]),
@@ -1508,7 +1508,7 @@ def palette_js():
     pals = {v: load_palette(v)["colors"] for v in LIGHTNESS}
     for c in pals.values():
         c["muted"] = c["muted_glass"]
-    lines = [".pragma library", "// generated by tools/build.py from palette/my-kde.json; do not edit", ""]
+    lines = [".pragma library", "// generated by tools/build.py from palette/asya-kde.json; do not edit", ""]
     for v, c in pals.items():
         lines.append("var %s = %s;" % (v, json.dumps(c, sort_keys=True)))
     lines.append("var state = %s;" % json.dumps({k: v for k, v in load_palette()["state"].items() if k != "comment"},
@@ -1614,7 +1614,7 @@ def build_dolphin(p):
     # (2026-12-21); the permanent fix is in KIO.
     inset = p["space"]["sidebar"]
     write(os.path.join(out, "style", "places.qss"),
-          "/* generated by tools/build.py from palette/my-kde.json (space.sidebar) */\n"
+          "/* generated by tools/build.py from palette/asya-kde.json (space.sidebar) */\n"
           "KFilePlacesView { padding-left: %dpx; padding-right: %dpx; }\n" % (inset, inset))
     # the places sidebar's first width (space.sidebar_width), read by dolphin.py
     write(os.path.join(out, "layout.json"), json.dumps({"sidebar_width": p["space"]["sidebar_width"]}) + "\n")
@@ -1976,8 +1976,8 @@ def build_aurorae(p):
 # editor's own command line installs (code --install-extension). Syntax colours follow the Kate
 # theme, so code reads the same in both editors.
 
-VSCODE_PUBLISHER = "mykde"
-VSCODE_NAME = "my-kde-theme"
+VSCODE_PUBLISHER = "asyakde"
+VSCODE_NAME = "asya-kde-theme"
 
 
 def vscode_theme(p):
@@ -2195,7 +2195,7 @@ def build_vscode(p):
         write(os.path.join(ext, fname), json.dumps(vscode_theme(pv), indent=2) + "\n")
         themes.append({"label": pv["display_name"], "uiTheme": "vs-dark" if pv["variant"] == "dark" else "vs",
                        "path": "./" + fname})
-    desc = "The my-kde palette for VS Code: Ion (dark) and Ion Mist (light), the same colours as the desktop."
+    desc = "The asya-kde palette for VS Code: Ion (dark) and Ion Mist (light), the same colours as the desktop."
     package = {
         "name": VSCODE_NAME, "displayName": p["family_name"], "description": desc,
         "version": p["version"], "publisher": VSCODE_PUBLISHER, "license": p["license"],
@@ -2251,7 +2251,7 @@ def build_vscode(p):
 # plugin.xml, one *.theme.json per variant (the IDE's own UI) and one .icls (the editor), with the
 # same syntax colours as Kate and VS Code.
 
-JETBRAINS_ID = "org.mykde.theme"
+JETBRAINS_ID = "org.asyakde.theme"
 
 
 def _hx(c):
@@ -2564,7 +2564,7 @@ def build_jetbrains(p):
   <name>%s</name>
   <version>%s</version>
   <vendor>%s</vendor>
-  <description>The my-kde palette for JetBrains IDEs: My KDE Dark and My KDE Light, the same colours as the desktop, Kate and VS Code.</description>
+  <description>The asya-kde palette for JetBrains IDEs: Asya KDE Dark and Asya KDE Light, the same colours as the desktop, Kate and VS Code.</description>
   <idea-version since-build="253"/>
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
@@ -2715,13 +2715,13 @@ def _yaml(value, indent):
 def freelens_theme(pd, pl):
     doc = {
         "apiVersion": "freelens.app/v1", "kind": "Theme",
-        "metadata": {"name": "my-kde"},
+        "metadata": {"name": "asya-kde"},
         "spec": {"displayName": pd["family_name"],
                  "description": "The desktop's colours, dark and light, accent %s" % pd["accent_label"],
                  "author": pd["author"],
                  "dark": freelens_variant(pd), "light": freelens_variant(pl)},
     }
-    head = ("# Generated by my-kde (tools/build.py) from palette/my-kde.json; do not edit.\n"
+    head = ("# Generated by asya-kde (tools/build.py) from palette/asya-kde.json; do not edit.\n"
             "# The accent: %s. Installed by ./install.sh apps; Freelens reloads it when it changes.\n" % pd["accent_label"])
     return head + "\n".join(_yaml(doc, 0)) + "\n"
 
@@ -2812,7 +2812,7 @@ def teams_css(pd, pl):
         body = "".join("  --%s: %s !important;\n" % (k, v) for k, v in sorted(teams_tokens(p).items()))
         return (":root, body, .fui-FluentProvider {\n%s  --fontFamilyBase: %s !important;\n}\n"
                 "body { background: %s !important; }\n" % (body, fonts, p["colors"]["bg1"]))
-    return ("/* my-kde for Teams for Linux: Fluent UI 9 colour tokens from palette/my-kde.json (accent: %s).\n"
+    return ("/* asya-kde for Teams for Linux: Fluent UI 9 colour tokens from palette/asya-kde.json (accent: %s).\n"
             "   Generated by tools/build.py; installed by ./install.sh apps. Both variants are here: Teams\n"
             "   follows Plasma's dark/light (appearance.followSystemTheme) and so does this. */\n"
             "@media (prefers-color-scheme: dark) {\n%s}\n@media (prefers-color-scheme: light) {\n%s}\n"
@@ -2892,9 +2892,9 @@ def build_apps(p):
         write(os.path.join(out, "freelens", pd["name"] + ".yaml"), freelens_theme(pd, pl))
         write(os.path.join(out, "teams", pd["name"] + ".css"), teams_css(pd, pl))
     write(os.path.join(out, "teams", "theme.json"), json.dumps({
-        "id": "my-kde", "name": p["family_name"], "css": "theme.css", "author": p["author"],
+        "id": "asya-kde", "name": p["family_name"], "css": "theme.css", "author": p["author"],
         "version": p["version"],
-        "description": "The my-kde palette: the desktop's colours and font, dark and light, following Plasma."},
+        "description": "The asya-kde palette: the desktop's colours and font, dark and light, following Plasma."},
         indent=2) + "\n")
     write(os.path.join(out, "firefox", "userChrome.css"), firefox_css(p))
     shutil.copyfile(os.path.join(SRC, "apps", "apps.py"), os.path.join(out, "apps.py"))
@@ -2936,7 +2936,7 @@ def build_follow(p):
 # installed to ~/.icons: Plasma 6.8's cursor settings look only there and in the system folders.
 CURSOR_ARCHIVE = "apple_cursor-2.0.1-macOS.tar.xz"
 CURSOR_SHA256 = "9c6e5e13b068ce51a9e90a9abd6ce232ec7d25d4ceb05aa8ac76efbb99c76762"
-CURSOR_THEME = "my-kde-macos"
+CURSOR_THEME = "asya-kde-macos"
 
 
 def build_cursors(p):
@@ -2969,7 +2969,7 @@ def build_cursors(p):
     if not os.path.isfile(os.path.join(out, "cursors", "left_ptr")):
         raise SystemExit("build: %s holds no macOS/cursors/left_ptr" % CURSOR_ARCHIVE)
     # our own index (the release's cursor.theme only points a theme at itself, so it is left out)
-    comment = "macOS cursors by ful1e5 (apple_cursor 2.0.1, GPL-3.0), as My KDE installs them"
+    comment = "macOS cursors by ful1e5 (apple_cursor 2.0.1, GPL-3.0), as Asya KDE installs them"
     write(os.path.join(out, "index.theme"), ini([("Icon Theme", [("Name", "macOS"), ("Comment", comment),
                                                                 ("Inherits", "breeze_cursors")])]))
 
@@ -2996,7 +2996,7 @@ COMPONENTS = {
     "apps": build_apps,
 }
 
-# built once per palette variant (my-kde, my-kde-light); the rest is shared and reads its colours
+# built once per palette variant (asya-kde, asya-kde-light); the rest is shared and reads its colours
 # from the active colour scheme at run time
 PER_VARIANT = {"aurorae", "union", "colors", "konsole", "kate", "plasma", "icons", "lookandfeel", "gtk"}
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Choose the my-kde colour theme in VS Code's user settings, and put the old choice back.
+"""Choose the asya-kde colour theme in VS Code's user settings, and put the old choice back.
 
     vscode.py apply STATE EDITOR LABEL    EDITOR: code, code-insiders or codium; LABEL: the theme's name
     vscode.py restore STATE               every editor this changed, back as it was
@@ -48,7 +48,7 @@ def load(path):
 
 def save(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".my-kde.tmp"
+    tmp = path + ".asya-kde.tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=4, ensure_ascii=False) + "\n")
     os.replace(tmp, path)

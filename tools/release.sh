@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release my-kde in two steps, the same way every time.
+# Release asya-kde in two steps, the same way every time.
 #
 #   tools/release.sh prepare 2.4.5          checks, previews, version, changelog date, private scan;
 #                                           stages everything and stops before committing
@@ -13,15 +13,15 @@
 #
 # The private scan looks for this machine's own traces (home folder, user name, host name, private
 # network addresses, e-mail addresses) and for every regular expression in
-# ${XDG_CONFIG_HOME:-~/.config}/my-kde/private-patterns, one per line: words that must never reach
+# ${XDG_CONFIG_HOME:-~/.config}/asya-kde/private-patterns, one per line: words that must never reach
 # the public repository but cannot be written in it either.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-PALETTE="palette/my-kde.json"
+PALETTE="palette/asya-kde.json"
 CHANGELOG="CHANGELOG.md"
-PATTERNS="${XDG_CONFIG_HOME:-$HOME/.config}/my-kde/private-patterns"
+PATTERNS="${XDG_CONFIG_HOME:-$HOME/.config}/asya-kde/private-patterns"
 
 say()  { printf '==> %s\n' "$*"; }
 die()  { printf 'release: %s\n' "$*" >&2; exit 1; }
@@ -150,11 +150,11 @@ Release $v: $title
 $notes
 EOF
     say "committed $(git log --oneline -1)"
-    git tag -a "v$v" -m "my-kde $v"
+    git tag -a "v$v" -m "Asya KDE $v"
     git push -q origin main
     git push -q origin "v$v"
     say "pushed main and v$v"
-    gh release create "v$v" --title "my-kde $v" --notes "$notes"
+    gh release create "v$v" --title "Asya KDE $v" --notes "$notes"
     # the release is done only when CI says so (2.8.0 stood red and nobody looked)
     local id="" i
     for i in 1 2 3 4 5 6 7 8 9 10; do

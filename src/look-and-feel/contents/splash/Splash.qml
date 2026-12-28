@@ -1,5 +1,5 @@
 /*
-    my-kde splash: the theme's mark on the panel colour, and a thin line that fills as the session
+    asya-kde splash: the theme's mark on the panel colour, and a thin line that fills as the session
     starts. No spinner: the line is the progress, nothing moves for attention.
 */
 
@@ -34,7 +34,7 @@ Rectangle {
             height: root.markSize
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -root.markSize / 4
-            source: "my-kde-mark-symbolic"
+            source: "asya-kde-mark-symbolic"
             fallback: "view-app-grid-symbolic"
             isMask: true
             color: "{{fg}}"

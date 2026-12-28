@@ -172,7 +172,7 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - Union 6.8.4's tab close (`TabCloseButtonElement`, elements `tabbutton > closebutton`) draws its
   background, then the icon over the **whole** button rect: `icon-size` is ignored, `icon-name` and
   `icon-color` are honoured. A small x in a circle needs a small drawing on the 16 grid
-  (Ion's `my-kde-button-close`). Its `PM_TabCloseIndicatorWidth` is the element's CSS width.
+  (Ion's `asya-kde-button-close`). Its `PM_TabCloseIndicatorWidth` is the element's CSS width.
 - Tool buttons get no parent context (only hints: with-menu, raised, menu-open...), so a tab bar's
   "+" cannot be told from any other tool button. Debug matching with
   `QT_LOGGING_RULES="union*.debug=true"`.
@@ -299,7 +299,7 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   theme therefore goes to `~/.icons/<dir>/`; the directory's name is the theme id
   (`kcminputrc [Mouse] cursorTheme`, GTK's `gtk-cursor-theme-name`, which kded's gtkconfig rewrites
   a moment after the change). This repo ships ful1e5's "macOS" cursors as released
-  (`src/cursors/`), Xcursor files and links, as `~/.icons/my-kde-macos`.
+  (`src/cursors/`), Xcursor files and links, as `~/.icons/asya-kde-macos`.
 - Path (older note): `~/.local/share/icons/<Name>-cursors/` with `index.theme` (`[Icon Theme] Name=, Inherits=breeze_cursors`)
   and `cursors/` (XCursor binaries built with `xcursorgen` from PNGs - `xcursorgen` is in the distro's
   x11 utils package; document it as a build-time tool).

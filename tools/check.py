@@ -56,7 +56,7 @@ def walk(top):
 
 
 def check_palette():
-    path = os.path.join(ROOT, "palette", "my-kde.json")
+    path = os.path.join(ROOT, "palette", "asya-kde.json")
     with open(path, encoding="utf-8") as f:
         p = json.load(f)
     sets = [("", p)] + [("variants.%s." % n, v) for n, v in p.get("variants", {}).items()]
@@ -366,7 +366,7 @@ def check_folders_and_status():
         def names(d):
             return {f[:-4] for _, _, fs in os.walk(d) for f in fs if f.endswith(".svg")}
         ours = names(base)
-        for n in sorted(names(os.path.join(BUILD, "icons", "my-kde-ion")) - ours):
+        for n in sorted(names(os.path.join(BUILD, "icons", "asya-kde-ion")) - ours):
             if any(x in ours for x in ion.shorter_names(n)):
                 fail("icons %s: %s is missing, KDE would draw a shorter name's icon for it" % (p["name"], n))
         for n in ("user-home-symbolic", "folder-red", "folder-download-symbolic"):
@@ -417,8 +417,8 @@ def check_gtk_follows():
     """GTK4's file holds both variants, the inactive one under prefers-color-scheme, so an open window
     follows a dark/light switch; GTK3 cannot parse that and gets the active one alone."""
     gtk_py = os.path.join(BUILD, "gtk", "gtk.py")
-    for css, scheme in (("my-kde.css", "light"), ("my-kde-light.css", "dark"),
-                        ("my-kde-purple.css", "light"), ("my-kde-light-purple.css", "dark")):
+    for css, scheme in (("asya-kde.css", "light"), ("asya-kde-light.css", "dark"),
+                        ("asya-kde-purple.css", "light"), ("asya-kde-light-purple.css", "dark")):
         with tempfile.TemporaryDirectory() as conf:
             subprocess.run([sys.executable, gtk_py, "apply", os.path.join(BUILD, "gtk", css)], check=True,
                            env=dict(os.environ, XDG_CONFIG_HOME=conf), stdout=subprocess.DEVNULL)
@@ -426,7 +426,7 @@ def check_gtk_follows():
             for d in ("gtk-3.0", "gtk-4.0"):
                 with open(os.path.join(conf, d, "gtk.css"), encoding="utf-8") as f:
                     got[d] = f.read()
-        other = css.replace("my-kde-light", "my-kde") if scheme == "dark" else css.replace("my-kde", "my-kde-light")
+        other = css.replace("asya-kde-light", "asya-kde") if scheme == "dark" else css.replace("asya-kde", "asya-kde-light")
         with open(os.path.join(BUILD, "gtk", other), encoding="utf-8") as f:
             want = "@media (prefers-color-scheme: %s) {\n%s\n}" % (scheme, f.read().strip("\n"))
         if want not in got["gtk-4.0"]:
@@ -443,7 +443,7 @@ def check_task_bar():
         path = os.path.join(BUILD, "look-and-feel", p["lnf_id"], "contents", "layouts", "org.kde.plasma.desktop-layout.js")
         with open(path, encoding="utf-8") as f:
             js = f.read()
-        if js.count("height = %d;" % p["panel"]["height"]) != 2 or 'addWidget("org.mykde.tasks")' not in js:
+        if js.count("height = %d;" % p["panel"]["height"]) != 2 or 'addWidget("org.asyakde.tasks")' not in js:
             fail("%s: the task bar is missing or not as tall as the top bar" % rel(path))
 
 
@@ -541,10 +541,10 @@ def check_qml_tests():
 def check_control_center_preload():
     """The Control Center's popup is made when the shell starts: made on the first click, its tiles
     filled in after it showed and the popup sometimes kept its first, shorter size (2026-12-21)."""
-    main = os.path.join(ROOT, "src", "plasmoids", "org.mykde.controlcenter", "contents", "ui", "main.qml")
+    main = os.path.join(ROOT, "src", "plasmoids", "org.asyakde.controlcenter", "contents", "ui", "main.qml")
     with open(main, encoding="utf-8") as f:
         if not re.search(r"^\s*preloadFullRepresentation:\s*true\b", f.read(), re.M):
-            fail("org.mykde.controlcenter: main.qml must set preloadFullRepresentation: true "
+            fail("org.asyakde.controlcenter: main.qml must set preloadFullRepresentation: true "
                  "(a popup made on the first click can keep its first, shorter size)")
 
 
@@ -555,7 +555,7 @@ def check_dolphin_sidebar_width():
     import importlib.util
     import struct
     import tempfile
-    pal = json.load(open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8"))
+    pal = json.load(open(os.path.join(ROOT, "palette", "asya-kde.json"), encoding="utf-8"))
     want = pal["space"]["sidebar_width"]
 
     def blob(width):
@@ -628,7 +628,7 @@ def check_accent_picker():
     spec = importlib.util.spec_from_file_location("accent_t", os.path.join(ROOT, "src", "follow", "accent.py"))
     a = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(a)
-    accents = json.load(open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8"))["accents"]["colors"]
+    accents = json.load(open(os.path.join(ROOT, "palette", "asya-kde.json"), encoding="utf-8"))["accents"]["colors"]
     decided = {"#e93a9a": "pink", "#e93d58": "red", "#e9643a": "orange", "#e8cb2d": "yellow", "#3dd425": "green",
                "#00d3b8": "green", "#3daee9": "blue", "#b875dc": "purple", "#926ee4": "purple", "#686b6f": "graphite"}
     cases = dict(decided)
@@ -822,7 +822,7 @@ def check_klipper_held():
     """Klipper (the clipboard's history, Meta+V) runs only while an object of its QML module holds it
     in plasmashell. The tray's clipboard widget did, and the Control Center took its place: if the
     Control Center stops loading its KlipperInterface, the history stops recording with no error."""
-    ui = os.path.join(BUILD, "plasmoids", "org.mykde.controlcenter", "contents", "ui")
+    ui = os.path.join(BUILD, "plasmoids", "org.asyakde.controlcenter", "contents", "ui")
     if not os.path.isdir(ui):
         return
     holder = os.path.join(ui, "Klipper.qml")
@@ -837,8 +837,8 @@ def check_klipper_held():
     src = open(bg, encoding="utf-8").read() if os.path.exists(bg) else ""
     if not re.search(r'Loader\s*{\s*id:\s*background;\s*source:\s*"Background\.qml"', main):
         fail("Control Center: main.qml no longer loads Background.qml at its root, the tray's arrow comes back")
-    elif "StatusNotifierModel" not in src or "myKdeHiddenPassive" not in src:
-        fail("Control Center: Background.qml no longer reads the tray's items or notes what it hid (myKdeHiddenPassive)")
+    elif "StatusNotifierModel" not in src or "asyaKdeHiddenPassive" not in src:
+        fail("Control Center: Background.qml no longer reads the tray's items or notes what it hid (asyaKdeHiddenPassive)")
 
 
 def check_ion():
@@ -876,14 +876,14 @@ def check_no_leftovers():
     # A full build holds only what the sources and the palette make today: install.sh installs what
     # build/ holds, and a stale build/ put the removed dock's widgets back (2026-12-21). A file
     # planted before the build must be gone after it.
-    stray = os.path.join(BUILD, "plasmoids", "org.mykde.check-leftover")
+    stray = os.path.join(BUILD, "plasmoids", "org.asyakde.check-leftover")
     os.makedirs(stray, exist_ok=True)
     open(os.path.join(stray, "metadata.json"), "w").write("{}")
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py")], capture_output=True, text=True)
     if r.returncode != 0:
         fail("tools/build.py failed:\n" + r.stdout + r.stderr)
     elif os.path.exists(stray):
-        fail("a full build kept a file it did not make (build/plasmoids/org.mykde.check-leftover)")
+        fail("a full build kept a file it did not make (build/plasmoids/org.asyakde.check-leftover)")
     if os.path.exists(stray):
         shutil.rmtree(stray)
     made = sorted(os.listdir(os.path.join(BUILD, "plasmoids"))) if os.path.isdir(os.path.join(BUILD, "plasmoids")) else []
@@ -904,8 +904,8 @@ def check_tab_close():
         css = open(f).read()
         # the rule nests in tabbutton { ... }: its own declarations run up to its first nested block
         m = re.search(r"\btabbutton\s*\{.*?&\s*>\s*closebutton\s*\{([^{}]*)", css, re.S)
-        if not m or 'icon-name: "my-kde-button-close-symbolic"' not in m.group(1):
-            fail("%s: a tab's close button does not use Ion's my-kde-button-close (Union draws the icon over "
+        if not m or 'icon-name: "asya-kde-button-close-symbolic"' not in m.group(1):
+            fail("%s: a tab's close button does not use Ion's asya-kde-button-close (Union draws the icon over "
                  "the whole button, so window-close fills the circle)" % os.path.relpath(f, ROOT))
     # Konsole's tabs are Union's: a style sheet of its own is read only when Konsole starts, so a
     # dark/light switch left open windows with the other variant's tab bar (2026-12-23, the user)
@@ -920,7 +920,7 @@ def check_tab_close():
     for f in glob.glob(os.path.join(BUILD, "gtk", "*.css")):
         css = open(f).read()
         if "tab button" not in css or want not in css:
-            fail("%s: a tab's close x is not scaled to Ion's my-kde-button-close (%s)" % (os.path.relpath(f, ROOT), want))
+            fail("%s: a tab's close x is not scaled to Ion's asya-kde-button-close (%s)" % (os.path.relpath(f, ROOT), want))
 
 
 def check_icon_slots():
@@ -952,9 +952,9 @@ def check_vscode_settings():
             json.dump(before, f)
         env = dict(os.environ, XDG_CONFIG_HOME=conf)
         tool = os.path.join(ROOT, "src", "vscode", "vscode.py")
-        r = subprocess.run([sys.executable, tool, "apply", state, "code", "My KDE Dark Blue"], capture_output=True, text=True, env=env)
+        r = subprocess.run([sys.executable, tool, "apply", state, "code", "Asya KDE Dark Blue"], capture_output=True, text=True, env=env)
         got = json.load(open(os.path.join(user, "settings.json")))
-        want = {"workbench.colorTheme": "My KDE Dark Blue", "window.titleBarStyle": "native", "window.menuStyle": "custom"}
+        want = {"workbench.colorTheme": "Asya KDE Dark Blue", "window.titleBarStyle": "native", "window.menuStyle": "custom"}
         if r.returncode or r.stdout.strip() != "set" or any(got.get(k) != v for k, v in want.items()) or got.get("editor.fontSize") != 13:
             fail("src/vscode/vscode.py apply: %r -> %r (%s)" % (before, got, r.stdout.strip() or r.stderr.strip()))
         subprocess.run([sys.executable, tool, "restore", state], capture_output=True, text=True, env=env)
@@ -980,12 +980,12 @@ def check_system_paths():
     # --system runs as root: it copies only our icon themes (the user's own hicolor once went to
     # /usr/local/share and its removal emptied that folder), and root replaces only paths under the
     # login screen's folders, never climbing out
-    take = ["my-kde-ion", "my-kde-ion-light", "my-kde-symbolic", "Yaru", "Yaru-blue", "Yaru-blue-dark"]
-    skip = ["breeze", "breeze-dark", "hicolor", "Humanity", "..", "my-kde/..", "", "Yaru/../x", "default"]
-    good = ["plasma/desktoptheme/my-kde", "fonts/my-kde", "color-schemes/my-kde.colors", "icons/my-kde",
-            "icons/Yaru-blue", "icons/my-kde-macos", "union/styles/my-kde-light"]
+    take = ["asya-kde-ion", "asya-kde-ion-light", "asya-kde-symbolic", "Yaru", "Yaru-blue", "Yaru-blue-dark"]
+    skip = ["breeze", "breeze-dark", "hicolor", "Humanity", "..", "asya-kde/..", "", "Yaru/../x", "default"]
+    good = ["plasma/desktoptheme/asya-kde", "fonts/asya-kde", "color-schemes/asya-kde.colors", "icons/asya-kde",
+            "icons/Yaru-blue", "icons/asya-kde-macos", "union/styles/asya-kde-light"]
     bad = ["", "/etc", "../etc", "icons/..", "icons", "fonts/", "plasma", "icons/hicolor", "icons/hicolor/48x48",
-           "icons/breeze-dark", "icons/default", "color-schemes/x", "fonts//x", "icons/my-kde/../../x"]
+           "icons/breeze-dark", "icons/default", "color-schemes/x", "fonts//x", "icons/asya-kde/../../x"]
     script = install_function("own_icon_theme") + install_function("sys_rel_ok")
     script += 'for x in "$@"; do case "$x" in T:*) own_icon_theme "${x#T:}" && echo "T:${x#T:}";; R:*) sys_rel_ok "${x#R:}" && echo "R:${x#R:}";; esac; done; true'
     args = ["T:" + x for x in take + skip] + ["R:" + x for x in good + bad]
@@ -997,13 +997,13 @@ def check_system_paths():
 
 
 def check_panel_order():
-    # panel_order.py: each section's myKdeOrder becomes its AppletOrder and goes, also when an
+    # panel_order.py: each section's asyaKdeOrder becomes its AppletOrder and goes, also when an
     # earlier section gains its AppletOrder line (it dropped another section's line before)
     sys.path.insert(0, os.path.join(ROOT, "src", "bar"))
     import panel_order
     before = "\n".join([
-        "[Containments][1][General]", "foo=1", "myKdeOrder=3;2",
-        "[Containments][2][General]", "AppletOrder=9;8", "keep=yes", "myKdeOrder=8;9",
+        "[Containments][1][General]", "foo=1", "asyaKdeOrder=3;2",
+        "[Containments][2][General]", "AppletOrder=9;8", "keep=yes", "asyaKdeOrder=8;9",
         "[Containments][3][General]", "AppletOrder=1;2", "",
     ])
     want = "\n".join([
@@ -1015,7 +1015,129 @@ def check_panel_order():
     if got != want or not changed:
         fail("src/bar/panel_order.py: wrong order written:\n" + got)
     if panel_order.reorder(want) != (want, False):
-        fail("src/bar/panel_order.py: changes a file with no myKdeOrder")
+        fail("src/bar/panel_order.py: changes a file with no asyaKdeOrder")
+
+
+def check_rename():
+    """An install made as my-kde (before 3.0.0) moves to asya-kde: the state whole, marks and widgets
+    renamed, the user's own lines and later choices untouched, a second run without effect, and only the
+    old name's files listed to go, even for a home folder that is itself called my-kde."""
+    import tempfile
+    script = os.path.join(ROOT, "src", "rename", "rename.py")
+    with tempfile.TemporaryDirectory() as tmp:
+        home = os.path.join(tmp, "my-kde")
+        conf, data, states = (os.path.join(home, d) for d in (".config", ".local/share", ".local/state"))
+        old, new = os.path.join(states, "my-kde"), os.path.join(states, "asya-kde")
+        prof = os.path.join(conf, "mozilla", "firefox", "p.default")
+        manifest = [data + "/color-schemes/my-kde-light.colors", data + "/my-kde/gtk", data + "/icons/Yaru",
+                    data + "/plasma/plasmoids/org.mykde.tasks", conf + "/systemd/user/my-kde-follow.path",
+                    home + "/.icons/my-kde-macos", conf + "/Freelens/themes/my-kde.yaml",
+                    data + "/JetBrains/PyCharm2026.3/my-kde-theme.jar", data + "/fonts/asya-kde"]
+        apps = "\n".join(["[Containments][1][Applets][2]", "plugin=org.mykde.clockdrawer", "[Containments][1][General]",
+                          "myKdeTaskBar=true", "note=my-kde org.mykde.x", "Image=file://%s/wallpapers/my-kde" % data,
+                          "plugin=org.kde.panel", ""])
+        files = {
+            old + "/manifest": "\n".join(manifest) + "\n",
+            old + "/backup": "kdeglobals|General|ColorScheme\tBreezeLight\n",
+            old + "/cursor": "my-kde-macos\n",
+            new + "/lock": "",
+            conf + "/my-kde/private-patterns": "word\n",
+            conf + "/gtk-4.0/gtk.css": "@import 'colors.css';\n/* mine: my-kde */\n\n/* my-kde: begin (written by "
+                                       "install.sh, removed by ./install.sh --uninstall) */\nx {}\n/* my-kde: end */\n",
+            conf + "/kdedefaults/package": "org.mykde.desktop.light",
+            conf + "/kcminputrc": "[Mouse]\ncursorTheme=Breeze_Light\n",
+            conf + "/Freelens/lens-user-store.json": '{"preferences": {"theme": "my-kde"}}',
+            conf + "/JetBrains/PyCharm2026.3/options/pluginUpdateSources.xml":
+                '<application><component name="PluginUpdateSources"><sources><entry pluginId="org.mykde.theme"/>'
+                '<entry pluginId="other"/></sources></component></application>',
+            conf + "/mozilla/firefox/profiles.ini": "[Profile0]\nPath=p.default\nIsRelative=1\n",
+            prof + "/prefs.js": "", prof + "/user.js": "// my-kde begin: x\ny\n// my-kde end\n",
+            data + "/applications/org.kde.dolphin.desktop": "[Desktop Entry]\nX-MyKDE-StyleSheet=places\n",
+            conf + "/panels": apps,
+        }
+        for path, text in files.items():
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("XDG_")}
+        env["HOME"] = home
+
+        def go(*args):
+            r = subprocess.run([sys.executable, script] + list(args), env=env, capture_output=True, text=True)
+            if r.returncode:
+                fail("src/rename/rename.py %s: %s" % (args[0], r.stderr.strip()[-300:]))
+            return r.stdout
+
+        def text(path):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    return f.read()
+            except FileNotFoundError:
+                return None
+
+        def tree():
+            return {os.path.join(d, n): text(os.path.join(d, n)) for d, _, ns in os.walk(home) for n in ns}
+        go("begin", old, new)
+        go("panels", conf + "/panels")
+        once = tree()
+        go("begin", old, new)
+        go("panels", conf + "/panels")
+        if tree() != once:
+            fail("src/rename/rename.py: a second run changes something")
+        want = {
+            new + "/backup": files[old + "/backup"], new + "/manifest": files[old + "/manifest"], new + "/renaming": "",
+            new + "/cursor": "asya-kde-macos\n", conf + "/asya-kde/private-patterns": "word\n",
+            conf + "/kdedefaults/package": "org.asyakde.desktop.light",
+            conf + "/kcminputrc": files[conf + "/kcminputrc"],
+            conf + "/gtk-4.0/gtk.css": files[conf + "/gtk-4.0/gtk.css"].replace("/* my-kde: ", "/* asya-kde: "),
+            prof + "/user.js": files[prof + "/user.js"].replace("my-kde", "asya-kde"),
+            data + "/applications/org.kde.dolphin.desktop": "[Desktop Entry]\nX-AsyaKDE-StyleSheet=places\n",
+            conf + "/panels": apps.replace("plugin=org.mykde.", "plugin=org.asyakde.").replace("myKdeTask", "asyaKdeTask")
+                                  .replace("/wallpapers/my-kde", "/wallpapers/asya-kde"),
+        }
+        for path, t in want.items():
+            if once.get(path) != t:
+                fail("src/rename/rename.py: %s is not as it should be after the move: %r" % (path[len(home) + 1:], once.get(path)))
+        if os.path.exists(old):
+            fail("src/rename/rename.py: the old state folder is still there")
+        xml = once.get(conf + "/JetBrains/PyCharm2026.3/options/pluginUpdateSources.xml") or ""
+        if "org.mykde.theme" in xml or 'pluginId="other"' not in xml:
+            fail("src/rename/rename.py: the JetBrains plugin list: %s" % xml)
+        # the marks must be the ones the helpers look for now
+        for d, name in (("gtk", "gtk"), ("dolphin", "dolphin"), ("apps", "apps"), ("konsole", "konsole_ui")):
+            src = text(os.path.join(ROOT, "src", d, name + ".py"))
+            for m in re.findall(r'"((?:/\* |// |<!-- )asya-kde[^"]*|X-AsyaKDE[^"]*)"', src):
+                was = m.replace("asya-kde", "my-kde").replace("X-AsyaKDE", "X-MyKDE")
+                sys.path.insert(0, os.path.dirname(script))
+                import rename
+                if rename.marks(was + "\n") != m + "\n":
+                    fail("src/rename/rename.py: does not know the old mark %r" % was)
+        stale = go("stale", new + "/manifest").split("\n")[:-1]
+        keep = {data + "/icons/Yaru", data + "/fonts/asya-kde", conf + "/Freelens/themes/my-kde.yaml"}
+        if stale != [l for l in manifest if l not in keep]:
+            fail("src/rename/rename.py: lists to remove: %s" % stale)
+        go("forget", new + "/manifest", *stale)
+        if set((text(new + "/manifest") or "").split()) != keep:
+            fail("src/rename/rename.py: the manifest keeps the wrong lines")
+
+
+def check_old_name():
+    """The old name stays only where it is about the past: the move itself, the changelog, the decisions."""
+    old = re.compile(r"my-?kde", re.I)
+    allowed = {"CHANGELOG.md", "CLAUDE.md", "README.md", "install.sh", "tools/check.py", "src/rename/rename.py"}
+    names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
+    for n in names:
+        path = os.path.join(ROOT, n)
+        if not n or not os.path.isfile(path):
+            continue
+        if old.search(n):
+            fail("%s: a file under the theme's old name" % n)
+        if n in allowed:
+            continue
+        with open(path, "rb") as f:
+            data = f.read()
+        if b"\0" not in data and old.search(data.decode("utf-8", "replace")):
+            fail("%s: the theme's old name is in it" % n)
 
 
 def check_safe_write():
@@ -1126,9 +1248,9 @@ def check_symbolic_sheets():
     icons = os.path.join(ROOT, "build", "icons")
     for theme in sorted(os.listdir(icons)):
         d = os.path.join(icons, theme, "symbolic")
-        if not os.path.isdir(d) or not theme.startswith("my-kde"):
+        if not os.path.isdir(d) or not theme.startswith("asya-kde"):
             continue
-        variant = "light" if theme == "my-kde-ion-light" or theme.startswith("my-kde-light") else "dark"
+        variant = "light" if theme == "asya-kde-ion-light" or theme.startswith("asya-kde-light") else "dark"
         want = b.load_palette(variant)["colors"]["fg"]
         wrong = []
         for n in sorted(os.listdir(d)):
@@ -1216,6 +1338,8 @@ def main():
     check_vscode_settings()
     check_system_paths()
     check_panel_order()
+    check_rename()
+    check_old_name()
     check_safe_write()
     check_install_tree()
     check_duplicate_keys()

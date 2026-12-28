@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Ubuntu's Yaru icons for my-kde (standard library only).
+"""Ubuntu's Yaru icons for asya-kde (standard library only).
 
     yaru.py unpack DEB CACHE_DIR   unpack Ubuntu 26.04's own icon package (kept in the repository,
                                    checked against its sha256) once; prints the folder holding Yaru, ...
-    yaru.py layer ICONS_DIR OUT    write the symbolic layer (my-kde-symbolic) for the Yaru themes
+    yaru.py layer ICONS_DIR OUT    write the symbolic layer (asya-kde-symbolic) for the Yaru themes
                                    in ICONS_DIR into OUT
     yaru.py apps ICONS_DIR THEME   give a variant's icon theme (THEME, an index.theme folder) Yaru's
                                    app icons under the names KDE's own apps ask for (APP_NAMES)
@@ -33,7 +33,7 @@ import tempfile
 VERSION = "26.04.5.1ubuntu"
 DEB = "yaru-theme-icon_%s_all.deb" % VERSION
 SHA256 = "d0269daa895d85a72948995497a0848ab3bd6138df59b52c21a814ccf4c7b0a6"
-LAYER = "my-kde-symbolic"
+LAYER = "asya-kde-symbolic"
 # contexts whose plain icons are toolbar actions: there Yaru's symbolic drawing is the one Ubuntu shows
 ACTION_CONTEXTS = {"actions", "ui", "legacy"}
 # KDE names Yaru has no icon for (or only a legacy full-colour action one), given the Yaru drawing
@@ -335,7 +335,7 @@ def layer(icons, out):
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
-    lines = ["[Icon Theme]", "Name=My KDE (Yaru, symbolic)",
+    lines = ["[Icon Theme]", "Name=Asya KDE (Yaru, symbolic)",
              "Comment=Yaru's monochrome icons in the text colour, also under the plain names KDE asks for",
              "Hidden=true", "FollowsColorScheme=true", "Directories=" + ",".join(dirs), ""]
     for d in dirs:

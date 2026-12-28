@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put the my-kde theme plugin into every JetBrains IDE on this machine and select it.
+"""Put the asya-kde theme plugin into every JetBrains IDE on this machine and select it.
 
     jetbrains.py list                               the IDEs found, one config dir per line
     jetbrains.py apply STATE JAR DARK_ID LIGHT_ID VARIANT SCHEME
@@ -36,7 +36,7 @@ HOME = os.path.expanduser("~")
 CONF = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
 NAME = re.compile(r"^[A-Za-z]+\d{4}\.\d+$")   # PyCharm2026.3, RustRover2026.3, IntelliJIdea2026.3...
-JAR = "my-kde-theme.jar"
+JAR = "asya-kde-theme.jar"
 FILES = ("laf.xml", "colors.scheme.xml", "pluginUpdateSources.xml")
 MARKETPLACE = "https://plugins.jetbrains.com/pluginManager"
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""my-kde: put widgets in the order a bar script asked for (src/bar/menu-bar.js,
+"""asya-kde: put widgets in the order a bar script asked for (src/bar/menu-bar.js,
 src/retired/dock-remove.js, src/bar/control-center.js).
 
 A script can add a widget only at a panel's end, and Plasma writes a panel's AppletOrder itself
-whenever its widgets change, so the scripts leave the order they want in myKdeOrder. install.sh
-stops the shell (it saves on quit), runs this, and starts it again: each section's myKdeOrder
+whenever its widgets change, so the scripts leave the order they want in asyaKdeOrder. install.sh
+stops the shell (it saves on quit), runs this, and starts it again: each section's asyaKdeOrder
 becomes its AppletOrder and goes.
 
     panel_order.py check <appletsrc>   exit 0 when some panel asks for an order, 1 when none does
@@ -17,7 +17,7 @@ import os
 import sys
 import tempfile
 
-KEY = "myKdeOrder="
+KEY = "asyaKdeOrder="
 
 
 def sections(text):
@@ -52,7 +52,7 @@ def reorder(text):
 def atomic_write(path, text):
     """Write next to the file, flush it to disk, then rename over it, keeping its mode."""
     d = os.path.dirname(os.path.abspath(path))
-    fd, tmp = tempfile.mkstemp(prefix=".my-kde-", dir=d)
+    fd, tmp = tempfile.mkstemp(prefix=".asya-kde-", dir=d)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)

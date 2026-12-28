@@ -133,7 +133,7 @@ notebook > header tab:checked {
 /* a tab's close: the window buttons' language (2026-12-21, the user: one standard in every tab
    bar), a 16 px circle in the text colour at state.title_button, there at rest too, hover or press on
    top. GTK cannot swap the app's icon from CSS, so its x is scaled to the span of Union's and
-   Konsole's (tab_close_scale, from Ion's my-kde-button-close); the image sits inside a box in GTK3,
+   Konsole's (tab_close_scale, from Ion's asya-kde-button-close); the image sits inside a box in GTK3,
    hence "button image", not "button > image". The :not()s carry weight only: they outrank the flat,
    image and raised button rules above (the header bar's too), which set corners and fills of their
    own. libadwaita's tab bar alike. */

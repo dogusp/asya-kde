@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Put my-kde's GTK layer into the user's gtk.css, or take it out again.
+"""Put asya-kde's GTK layer into the user's gtk.css, or take it out again.
 
 KDE writes ~/.config/gtk-{3,4}.0/gtk.css as one line, @import 'colors.css', and only rewrites
 colors.css when the colour scheme changes; rules after the import are left alone and loaded by
@@ -25,8 +25,8 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
                 os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "common")]
 from safe_write import write_text  # noqa: E402
 
-BEGIN = "/* my-kde: begin (written by install.sh, removed by ./install.sh --uninstall) */"
-END = "/* my-kde: end */"
+BEGIN = "/* asya-kde: begin (written by install.sh, removed by ./install.sh --uninstall) */"
+END = "/* asya-kde: end */"
 IMPORT = "@import 'colors.css';"
 GTK4_ONLY = "/* gtk4 only:"
 
@@ -47,9 +47,9 @@ def for_target(block, path):
 def other_variant(css):
     """(path, "light" or "dark") of the same accent's other variant beside this file."""
     folder, name = os.path.split(css)
-    if name.startswith("my-kde-light"):
-        return os.path.join(folder, "my-kde" + name[len("my-kde-light"):]), "dark"
-    return os.path.join(folder, "my-kde-light" + name[len("my-kde"):]), "light"
+    if name.startswith("asya-kde-light"):
+        return os.path.join(folder, "asya-kde" + name[len("asya-kde-light"):]), "dark"
+    return os.path.join(folder, "asya-kde-light" + name[len("asya-kde"):]), "light"
 
 
 def with_other(block, css):

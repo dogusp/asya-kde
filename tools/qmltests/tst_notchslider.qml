@@ -3,7 +3,7 @@
 // Run by tools/check.py where Plasma's QML modules and qmltestrunner are installed.
 import QtQuick
 import QtTest
-import "../../src/plasmoids/org.mykde.controlcenter/contents/ui"
+import "../../src/plasmoids/org.asyakde.controlcenter/contents/ui"
 
 Item {
     width: 400

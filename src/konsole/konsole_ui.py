@@ -35,7 +35,7 @@ HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
 DIR = os.path.join(DATA, "kxmlgui5", "konsole")
 FILES = {"konsole": "konsoleui.rc", "session": "sessionui.rc"}
-MARK = "<!-- my-kde: Konsole's own file, toolbars trimmed, written by install.sh (src/konsole/konsole_ui.py) -->"
+MARK = "<!-- asya-kde: Konsole's own file, toolbars trimmed, written by install.sh (src/konsole/konsole_ui.py) -->"
 LIBS = ("/usr/lib64/libkonsoleprivate.so.*", "/usr/lib/libkonsoleprivate.so.*",
         "/usr/lib/*-linux-gnu/libkonsoleprivate.so.*")
 
@@ -65,7 +65,7 @@ def builtin():
 
 def ours(path):
     try:
-        return "<!-- my-kde: Konsole's own file" in open(path, encoding="utf-8").read()
+        return "<!-- asya-kde: Konsole's own file" in open(path, encoding="utf-8").read()
     except OSError:
         return False
 

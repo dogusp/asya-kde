@@ -46,7 +46,7 @@ from outline import fill_strokes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-PALETTE = json.load(open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8"))
+PALETTE = json.load(open(os.path.join(ROOT, "palette", "asya-kde.json"), encoding="utf-8"))
 TOK = PALETTE["icons"]
 WHITE, BLACK = TOK["white"], TOK["black"]
 ION = TOK["ions"]

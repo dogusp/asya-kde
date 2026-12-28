@@ -1,4 +1,4 @@
-# Breeze Plasma style files my-kde does not ship, on purpose: icons of applications we do not
+# Breeze Plasma style files asya-kde does not ship, on purpose: icons of applications we do not
 # restyle, and widgets that draw nothing visible here or that nothing on our desktop uses.
 # ./install.sh --doctor lists any other Breeze style file missing from ours: a Plasma update
 # added it, and until we ship our own Plasma draws that part in Breeze.

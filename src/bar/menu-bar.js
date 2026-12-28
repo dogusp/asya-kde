@@ -4,15 +4,15 @@
 // before, so a bar the user rearranges afterwards is left as they made it.
 //   launcher | separator | desktops | active app | menus ......... usage | separator | tray | clock
 // A script can add a widget only at a panel's end and cannot reorder, so the wanted order goes in
-// myKdeOrder and src/bar/panel_order.py makes it the AppletOrder with the shell stopped.
+// asyaKdeOrder and src/bar/panel_order.py makes it the AppletOrder with the shell stopped.
 // Prints "done:<panel>:<menu id or ->:<removed spacer id or ->" per bar it changed.
 var done = ",DONE,", out = [];
 panels().forEach(function (p) {
-    var clocks = p.widgets("org.mykde.clockdrawer");
+    var clocks = p.widgets("org.asyakde.clockdrawer");
     if (!clocks.length || done.indexOf("," + p.id + ",") >= 0) return;
     p.currentConfigGroup = ["General"];
     // an order another bar script of this run asked for comes first (src/bar/panel_order.py writes it)
-    var order = String(p.readConfig("myKdeOrder", "") || p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
+    var order = String(p.readConfig("asyaKdeOrder", "") || p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
     var clock = String(clocks[0].id), at = order.indexOf(clock);
     if (at < 0) return;   // no order saved yet: Plasma has not laid the bar out, try on the next run
     var byId = {};
@@ -29,16 +29,16 @@ panels().forEach(function (p) {
     var menu = "-";
     if (!p.widgets("org.kde.plasma.appmenu").length) {
         menu = String(p.addWidget("org.kde.plasma.appmenu").id);
-        var app = p.widgets("org.mykde.activeapp"), after = app.length ? order.indexOf(String(app[0].id)) : -1;
+        var app = p.widgets("org.asyakde.activeapp"), after = app.length ? order.indexOf(String(app[0].id)) : -1;
         if (after < 0) {
-            var l = p.widgets("org.mykde.desktops").concat(p.widgets("org.mykde.launcher"));
+            var l = p.widgets("org.asyakde.desktops").concat(p.widgets("org.asyakde.launcher"));
             after = l.length ? order.indexOf(String(l[0].id)) : -1;
         }
         order = order.filter(function (x) { return x !== menu; });
         order.splice(after + 1, 0, menu);
     }
     p.currentConfigGroup = ["General"];
-    p.writeConfig("myKdeOrder", order.join(";"));
+    p.writeConfig("asyaKdeOrder", order.join(";"));
     out.push("done:" + p.id + ":" + menu + ":" + spacer);
 });
 print(out.join(" "));

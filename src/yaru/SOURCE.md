@@ -11,7 +11,7 @@ published in the Ubuntu archive (`pool/main/y/yaru-theme/`, also on Launchpad).
 
 `install.sh icons` unpacks the package's themes (Yaru, Yaru-dark and the accent themes
 Yaru-<accent>, Yaru-<accent>-dark) into `~/.local/share/icons/` and makes the symbolic layer
-`my-kde-symbolic` from them with `yaru.py`: Yaru's monochrome icons in KDE's text colour, also
+`asya-kde-symbolic` from them with `yaru.py`: Yaru's monochrome icons in KDE's text colour, also
 under the plain names KDE applications ask for. Nothing is redrawn.
 
 `glyphs.json` holds the path data of nine of those monochrome icons (window minimize, maximize,

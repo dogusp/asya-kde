@@ -1,4 +1,4 @@
-"""Writes that never leave a file half written: my-kde's helpers change files the desktop and the
+"""Writes that never leave a file half written: asya-kde's helpers change files the desktop and the
 user's apps read all the time (Dolphin's places, every file dialog's bookmarks; the GTK and Flatpak
 settings, a JetBrains IDE's plugin jar while it runs). Opened with "w", a crash, a full disk or a
 Ctrl+C in between left them empty or cut; written next to the file and renamed over it, a reader
@@ -25,7 +25,7 @@ def _commit(tmp, path):
 def _temp_beside(path):
     d = os.path.dirname(os.path.abspath(path))
     os.makedirs(d, exist_ok=True)
-    return tempfile.mkstemp(prefix="." + os.path.basename(path) + ".", suffix=".my-kde", dir=d)
+    return tempfile.mkstemp(prefix="." + os.path.basename(path) + ".", suffix=".asya-kde", dir=d)
 
 
 def write_text(path, text, newline=None):

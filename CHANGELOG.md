@@ -2,9 +2,24 @@
 
 All notable changes to this project are written down here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/). The version lives in `palette/my-kde.json`.
+[Semantic Versioning](https://semver.org/). The version lives in `palette/asya-kde.json`.
 
 ## [Unreleased]
+
+## [3.0.0] - 2026-12-28
+
+### Changed
+
+- The theme is called **Asya KDE** (it was my-kde): the global themes in System Settings, every file,
+  widget and setting, and the repository, github.com/dogusp/asya-kde (the old address leads there). The
+  first `./install.sh` moves an install made under the old name: panels, widgets, the chosen variant and
+  accent and the settings `--uninstall` puts back are kept, and the old files are removed. A themed login
+  screen moves with `./install.sh --system`. Open JetBrains IDEs and VS Code take the renamed theme when
+  they are started again.
+
+### Fixed
+
+- A second `./install.sh` in a row no longer writes the GTK and application files again.
 
 ## [2.9.0] - 2026-12-23
 

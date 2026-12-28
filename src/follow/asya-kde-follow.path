@@ -1,0 +1,9 @@
+[Unit]
+Description=asya-kde: follow the global theme (watch kdeglobals)
+
+[Path]
+PathChanged=%h/.config/kdeglobals
+Unit=asya-kde-follow.service
+
+[Install]
+WantedBy=default.target

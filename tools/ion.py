@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ion, the theme's own icon set: build, measure, check and look (standard library only).
 
-    python3 tools/ion.py build OUT        write the icon themes (OUT/my-kde-ion, OUT/my-kde-ion-light)
+    python3 tools/ion.py build OUT        write the icon themes (OUT/asya-kde-ion, OUT/asya-kde-ion-light)
     python3 tools/ion.py check            the rules every icon must meet (also run by tools/check.py)
     python3 tools/ion.py measure [KEY..]  development: measure symbolic glyphs with KDE's own renderer
                                           (ksvgtopng) and store their bounds in src/ion/bounds.json
@@ -41,7 +41,7 @@ core.PALETTE_COLORS = _palette_colors
 
 core.load_all()
 
-THEMES = {"my-kde-ion": "graphite", "my-kde-ion-light": "porcelain"}
+THEMES = {"asya-kde-ion": "graphite", "asya-kde-ion-light": "porcelain"}
 VARIANT_OF = {"graphite": "dark", "porcelain": "light"}
 FORBIDDEN = re.compile(r"<(filter|mask|clipPath|image|text|pattern|foreignObject|use|style(?! type=\"text/css\" id=\"current-color-scheme\"))\b")
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
@@ -52,7 +52,7 @@ CONTEXTS = {"places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", 
 
 
 def index_theme(name, material):
-    title = "My KDE Ion" + (" Light" if material == "porcelain" else "")
+    title = "Asya KDE Ion" + (" Light" if material == "porcelain" else "")
     # the tray's 22 px slot first: KDE takes the first folder that fits a size
     # (KDE looks for size x scale on a scaled screen: without the @2x/@3x folders a 22 at 1.5x found the
     # full-box glyph at 44; they are links to the same folder, as in Breeze). The slot is Fixed, exactly
@@ -64,7 +64,7 @@ def index_theme(name, material):
             ("apps/scalable", 128, 33, 512, "Applications", 1), ("symbolic", 16, 8, 512, "Status", 1)]
     for ctx, title in CONTEXTS.items():
         dirs[-1:-1] = [("%s/32" % ctx, 32, 8, 32, title, 1), ("%s/scalable" % ctx, 128, 33, 512, title, 1)]
-    out = ["[Icon Theme]", "Name=%s" % title, "Comment=Ion, the icons of My KDE", "Inherits=hicolor",
+    out = ["[Icon Theme]", "Name=%s" % title, "Comment=Ion, the icons of Asya KDE", "Inherits=hicolor",
            "Directories=%s" % ",".join(d[0] for d in dirs), ""]
     for d, size, lo, hi, ctx, scale in dirs:
         out += ["[%s]" % d, "Size=%d" % size, "Scale=%d" % scale]

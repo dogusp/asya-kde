@@ -102,7 +102,7 @@ def main(argv):
     ap.add_argument("--scale", type=float, default=1.5)
     ap.add_argument("--threshold", type=int, default=60, help="colour difference counted as ink (sum of RGB)")
     a = ap.parse_args(argv)
-    with open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "palette", "asya-kde.json"), encoding="utf-8") as f:
         space = json.load(f)["space"]
     gutter, tol = space["gutter"], space["tolerance"]
     _, _, bpp, rows = read_png(a.shot)

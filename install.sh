@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# my-kde: install, update or remove the theme. Same command for first install and updates.
+# asya-kde: install, update or remove the theme. Same command for first install and updates.
 #
 #   ./install.sh                    build + install/update every user component + apply
 #   ./install.sh colors plasma      only the named components
@@ -19,13 +19,15 @@
 #   ./install.sh --list             list components
 #
 # Everything goes to ~/.local/share and ~/.config. Every file written is recorded in
-# ~/.local/state/my-kde/manifest; every setting changed is backed up first in
-# ~/.local/state/my-kde/backup so --uninstall can put it back.
+# ~/.local/state/asya-kde/manifest; every setting changed is backed up first in
+# ~/.local/state/asya-kde/backup so --uninstall can put it back.
 
 set -Eeuo pipefail
+# the installed helpers run from their folder: Python's __pycache__ there made every run find it changed
+export PYTHONDONTWRITEBYTECODE=1
 
-NAME="my-kde"
-LNF_ID="org.mykde.desktop"
+NAME="asya-kde"
+LNF_ID="org.asyakde.desktop"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD="$REPO/build"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -34,6 +36,10 @@ CACHE="${XDG_CACHE_HOME:-$HOME/.cache}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
+# the theme's name until 3.0.0: an install made under it moves to the new one by itself (rename_*)
+OLD_NAME="my-kde"
+OLD_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$OLD_NAME"
+RENAME=0
 
 ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons cursors gtk konsole kate vscode jetbrains apps wallpaper plasmoids switcher dolphin lookandfeel settings follow)
 
@@ -45,7 +51,7 @@ SYSTEM=0
 UNINSTALL=0
 DOCTOR=0
 RESTART_SHELL=0   # set when widget code or the application style changed: the shell loads them only at start
-ORDER_ASKED=0     # set when a bar script left a myKdeOrder: written with the shell stopped, at the end
+ORDER_ASKED=0     # set when a bar script left an asyaKdeOrder: written with the shell stopped, at the end
 VARIANT=""      # dark | light; empty: the one last applied (STATE/variant), else dark
 ACCENT=""       # one of Ubuntu's accents; empty: the one last applied (STATE/accent), else the default
 WANTED=()
@@ -104,15 +110,15 @@ shell_start() {
 }
 follow_hold() {
     (( DRY_RUN )) && return 0
-    systemctl --user stop my-kde-follow.path >/dev/null 2>&1 || true
+    systemctl --user stop asya-kde-follow.path >/dev/null 2>&1 || true
     FOLLOW_HELD=1
 }
 follow_release() {
     (( FOLLOW_HELD )) || return 0
     FOLLOW_HELD=0
-    [[ -e "$CONF/systemd/user/my-kde-follow.path" ]] || return 0
-    systemctl --user start my-kde-follow.path >/dev/null 2>&1 \
-        || warn "the follower did not start (systemctl --user start my-kde-follow.path)"
+    [[ -e "$CONF/systemd/user/asya-kde-follow.path" ]] || return 0
+    systemctl --user start asya-kde-follow.path >/dev/null 2>&1 \
+        || warn "the follower did not start (systemctl --user start asya-kde-follow.path)"
 }
 on_exit() {
     local rc=$?
@@ -141,7 +147,7 @@ for arg in "$@"; do
         --layout)    LAYOUT=1 ;;
         --task-bar)    TASK_BAR=add ;;
         --no-task-bar) TASK_BAR=remove ;;
-        --dock|--no-dock) die "the dock is gone from my-kde (2026-12-21); ./install.sh removes an old one by itself" ;;
+        --dock|--no-dock) die "the dock is gone from asya-kde (2026-12-21); ./install.sh removes an old one by itself" ;;
         --system)    SYSTEM=1 ;;
         --uninstall) UNINSTALL=1 ;;
         --doctor)    DOCTOR=1 ;;
@@ -185,6 +191,7 @@ preflight() {
         [[ -e "$d/org.kde.kdecoration3/org.kde.kwin.aurorae.so" ]] && found=1
     done
     (( found )) || warn "Aurorae is not installed, window decoration stays as it is (Fedora: sudo dnf install aurorae)"
+    rename_begin
     mkdir -p "$STATE"
     touch "$MANIFEST" "$BACKUP"
     [[ -n "$VARIANT" ]] || VARIANT="$(cat "$STATE/variant" 2>/dev/null || echo dark)"
@@ -203,13 +210,93 @@ preflight() {
     step "variant: $VARIANT, accent: $ACCENT"
 }
 
+# ------------------------------------------------------------------ the old name
+
+# The theme was called my-kde until 3.0.0 (2026-12-28, the user: Asya KDE). The first run over such an
+# install moves it: the state folder and the marks in files we share with the user first
+# (src/rename/rename.py), then the widgets on the panels, then every component under its new name, and
+# last the old files, once nothing uses them. STATE/renaming stays until all of it is done, so a run
+# that was cut short is finished by the next one.
+rename_begin() {
+    [[ -e "$STATE/renaming" || ( -s "$OLD_STATE/manifest" && ! -s "$MANIFEST" ) ]] || return 0
+    RENAME=1
+    CURRENT="rename"
+    if (( DOCTOR )); then die "installed under the theme's old name ($OLD_NAME): ./install.sh moves it to $NAME"; fi
+    if (( UNINSTALL )); then die "installed under the theme's old name ($OLD_NAME): run ./install.sh once, then --uninstall"; fi
+    (( APPLY )) || die "installed under the theme's old name ($OLD_NAME): the run that moves it to $NAME cannot be --no-apply"
+    step "the theme is called Asya KDE now: moving your install from $OLD_NAME to $NAME, settings and panels kept"
+    WANTED=("${ALL_COMPONENTS[@]}")   # half of it under each name would be no theme at all
+    if (( DRY_RUN )); then
+        # read the state where it still is
+        if [[ ! -e "$STATE/renaming" ]]; then STATE="$OLD_STATE"; MANIFEST="$STATE/manifest"; BACKUP="$STATE/backup"; fi
+        return 0
+    fi
+    systemctl --user disable --now "$OLD_NAME-follow.path" >/dev/null 2>&1 || true
+    if [[ -d "$OLD_STATE" ]]; then
+        # a theme switch the old follower is still working on ends first
+        exec 8> "$OLD_STATE/lock"
+        flock -w 120 8 || die "the follower is still busy; try again in a minute"
+    fi
+    python3 "$REPO/src/rename/rename.py" begin "$OLD_STATE" "$STATE" || die "could not move the old install (see above); nothing of it was removed"
+    exec 8>&-
+    CURRENT="preflight"
+}
+
+# The widgets on the panels take their new ids while the shell is stopped, with the new packages
+# already there: started without them, it would drop them from the panels.
+rename_panels() {
+    (( RENAME )) || return 0
+    CURRENT="rename"
+    c_plasmoids
+    CURRENT="rename"
+    shell_stop
+    run python3 "$REPO/src/rename/rename.py" panels "$CONF/plasma-org.kde.plasma.desktop-appletsrc"
+    shell_start
+    step "your panels use the new widgets"
+}
+
+# The old name's files, once every component is in place under the new one. Also on later runs, for a
+# file that had to wait (Freelens open).
+rename_finish() {
+    local path n=0 cli gone=()
+    if (( DRY_RUN )); then
+        if (( RENAME )); then step "would remove the $(python3 "$REPO/src/rename/rename.py" stale "$MANIFEST" | wc -l) files and folders of the old name"; fi
+        return 0
+    fi
+    (( RENAME )) || grep -q "$OLD_NAME" "$MANIFEST" || return 0
+    CURRENT="rename"
+    while IFS= read -r path; do
+        [[ "$path" == "$HOME"/?* ]] || continue
+        rm -rf "$path"
+        gone+=("$path"); n=$((n + 1))
+    done < <(python3 "$REPO/src/rename/rename.py" stale "$MANIFEST")
+    if (( n )); then python3 "$REPO/src/rename/rename.py" forget "$MANIFEST" "${gone[@]}"; fi
+    if (( RENAME )); then
+        rmdir "$DATA/$OLD_NAME" 2>/dev/null || true
+        rm -rf "${CACHE:?}/$OLD_NAME"
+        if [[ -s "$STATE/vscode-editors" ]]; then
+            while IFS= read -r cli; do
+                command -v "$cli" >/dev/null 2>&1 || continue
+                "$cli" --list-extensions 2>/dev/null | grep -qixF "mykde.$OLD_NAME-theme" || continue
+                "$cli" --uninstall-extension "mykde.$OLD_NAME-theme" >/dev/null 2>&1 || warn "$cli could not remove the old extension mykde.$OLD_NAME-theme"
+            done < "$STATE/vscode-editors"
+        fi
+        systemctl --user daemon-reload >/dev/null 2>&1 || true
+        kbuildsycoca6 >/dev/null 2>&1 || true
+        fc-cache -f "$DATA/fonts" >/dev/null 2>&1 || true
+        rm -f "$STATE/renaming"
+    fi
+    if (( n )); then ok "removed $n files and folders of the old name"; fi
+    return 0
+}
+
 # Every variant's packages are installed, each of macOS's accents in dark and light (System
 # Settings > Global Theme switches between them); the chosen one ($PKG, $LNF_PKG) is applied.
 # Konsole, Kate and the application style follow the variant chosen here. The default accent keeps
-# the bare names (my-kde, my-kde-light), the others add theirs (my-kde-blue, my-kde-light-blue).
+# the bare names (asya-kde, asya-kde-light), the others add theirs (asya-kde-blue, asya-kde-light-blue).
 mapfile -t ACCENTS < <(python3 -c 'import json, sys
 a = json.load(open(sys.argv[1], encoding="utf-8"))["accents"]
-print(a["default"]); [print(x) for x in a["colors"] if x != a["default"]]' "$REPO/palette/my-kde.json")
+print(a["default"]); [print(x) for x in a["colors"] if x != a["default"]]' "$REPO/palette/asya-kde.json")
 DEFAULT_ACCENT="${ACCENTS[0]}"
 pkg_name() { local n="$NAME"; [[ "$1" == light ]] && n+="-light"; [[ "$2" == "$DEFAULT_ACCENT" ]] || n+="-$2"; echo "$n"; }
 lnf_name() { local n="$LNF_ID"; [[ "$1" == light ]] && n+=".light"; [[ "$2" == "$DEFAULT_ACCENT" ]] || n+=".$2"; echo "$n"; }
@@ -238,7 +325,7 @@ install_tree() {
     # swaps two names in one step (coreutils 9.5, a filesystem with RENAME_EXCHANGE: btrfs, ext4,
     # xfs); without it a file is still replaced in one rename, a folder in two quick steps.
     local tmp
-    tmp="$(dirname "$dst")/.$(basename "$dst").my-kde-new"
+    tmp="$(dirname "$dst")/.$(basename "$dst").asya-kde-new"
     run rm -rf "$tmp"
     run cp -r "$src" "$tmp"
     if [[ ! -e "$dst" && ! -L "$dst" ]]; then
@@ -313,7 +400,7 @@ c_fonts() {
     setcfg kdeglobals General XftHintStyle "hintslight"
     setcfg kdeglobals General XftSubPixel "none"
     local ui
-    ui="$(python3 -c 'import json;p=json.load(open("'"$REPO"'/palette/my-kde.json"));f=p["fonts"];print(f["ui"],f["ui_size"],f["small_size"],f["mono"],f["mono_size"],sep="|")')"
+    ui="$(python3 -c 'import json;p=json.load(open("'"$REPO"'/palette/asya-kde.json"));f=p["fonts"];print(f["ui"],f["ui_size"],f["small_size"],f["mono"],f["mono_size"],sep="|")')"
     IFS='|' read -r UI_FONT UI_SIZE SMALL_SIZE MONO_FONT MONO_SIZE <<< "$ui"
     local tail=",-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
     setcfg kdeglobals General font "$UI_FONT,$UI_SIZE$tail"
@@ -425,15 +512,15 @@ meta_overview() {
     ok "Meta opens Overview (the system menu: its button and Alt+F1)"
 }
 
-# The my-kde bar sits on the top edge, not floating (2026-12-15, the user: no floating; it floated
+# The asya-kde bar sits on the top edge, not floating (2026-12-15, the user: no floating; it floated
 # from 2026-12-11). Applies to any panel holding our clock
 # (the panels --layout made, or one the user built with it). The previous value is saved once, so
 # --uninstall can put it back.
 panel_edge() {
     (( APPLY )) || return 0
     local js out
-    js='var o=[];panels().forEach(function(p){if(p.widgets("org.mykde.clockdrawer").length){o.push(p.id+"="+(p.floating?1:0));p.floating=false;}});print(o.join(" "));'
-    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<fix the my-kde bar to the edge>"; return 0; fi
+    js='var o=[];panels().forEach(function(p){if(p.widgets("org.asyakde.clockdrawer").length){o.push(p.id+"="+(p.floating?1:0));p.floating=false;}});print(o.join(" "));'
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<fix the asya-kde bar to the edge>"; return 0; fi
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
     [[ -n "$out" ]] || return 0
     [[ -e "$STATE/panel-floating.orig" ]] || printf '%s\n' "$out" > "$STATE/panel-floating.orig"
@@ -449,7 +536,7 @@ tray_battery() {
     (( APPLY )) || return 0
     local seen js out t
     seen="$(sed 's/^[a-z]*://' "$STATE/tray-battery" 2>/dev/null | tr '\n' ',' || true)"
-    js='var done=",'"$seen"'",o=[];panels().forEach(function(p){if(!p.widgets("org.mykde.clockdrawer").length)return;
+    js='var done=",'"$seen"'",o=[];panels().forEach(function(p){if(!p.widgets("org.asyakde.clockdrawer").length)return;
 p.widgets("org.kde.plasma.systemtray").forEach(function(t){if(done.indexOf(","+t.id+",")>=0)return;
 t.currentConfigGroup=["General"];var s=t.readConfig("shownItems",[]);if(typeof s==="string")s=s?s.split(","):[];
 if(s.indexOf("org.kde.plasma.battery")>=0){o.push("had:"+t.id);return;}
@@ -486,7 +573,7 @@ menu_bar() {
 # at the next login.
 electron_menus() {
     (( APPLY )) || return 0
-    local dst="$CONF/environment.d/60-my-kde-electron-menu.conf"
+    local dst="$CONF/environment.d/60-asya-kde-electron-menu.conf"
     install_tree "$REPO/src/bar/electron-menu.conf" "$dst"
     (( DRY_RUN )) && return 0
     if [[ "$(systemctl --user show-environment 2>/dev/null | grep -c '^ELECTRON_FORCE_WINDOW_MENU_BAR=1$')" == 0 ]]; then
@@ -672,10 +759,10 @@ c_icons() {
     if (( DRY_RUN )); then
         printf '%s      would unpack: %s%s\n' "$C_DIM" "${deb##*/}" "$C_OFF" >&2
         for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
-        for t in my-kde-ion my-kde-ion-light; do install_tree "$BUILD/icons/$t" "$DATA/icons/$t"; done
+        for t in asya-kde-ion asya-kde-ion-light; do install_tree "$BUILD/icons/$t" "$DATA/icons/$t"; done
     else
         # Ion, our own icons: every variant's theme looks there first
-        for t in my-kde-ion my-kde-ion-light; do install_tree "$BUILD/icons/$t" "$DATA/icons/$t"; done
+        for t in asya-kde-ion asya-kde-ion-light; do install_tree "$BUILD/icons/$t" "$DATA/icons/$t"; done
         yaru="$(python3 "$BUILD/icons/yaru.py" unpack "$deb" "$CACHE/$NAME")" || die "could not unpack ${deb##*/}"
         # only the Yaru themes a variant stands on (its index.theme's Inherits): Yaru ships one per
         # Ubuntu accent, and the ones no accent of ours maps onto would only sit there
@@ -686,8 +773,8 @@ c_icons() {
             [[ "$need" == *" ${t##*/} "* ]] && install_tree "$t" "$DATA/icons/${t##*/}"
         done
         local layer; layer="$(mktemp -d)"
-        python3 "$BUILD/icons/yaru.py" layer "$yaru" "$layer/my-kde-symbolic" >/dev/null || die "yaru.py layer failed"
-        install_tree "$layer/my-kde-symbolic" "$DATA/icons/my-kde-symbolic"
+        python3 "$BUILD/icons/yaru.py" layer "$yaru" "$layer/asya-kde-symbolic" >/dev/null || die "yaru.py layer failed"
+        install_tree "$layer/asya-kde-symbolic" "$DATA/icons/asya-kde-symbolic"
         # each variant's theme is its index.theme alone: Ion draws KDE's own apps (it used to take
         # Ubuntu's Files and Settings here, which would win over Ion)
         for v in "${PKGS[@]}"; do install_tree "$BUILD/icons/$v" "$DATA/icons/$v"; done
@@ -731,7 +818,7 @@ app_icon_names() {
         icon="$(sed -n 's/^Icon=//p' "$f" | head -1)"
         [[ "$icon" == /* ]] || continue
         base="${icon##*/}"; base="${base%.*}"
-        [[ -e "$DATA/icons/my-kde-ion/apps/scalable/$base.svg" ]] || continue
+        [[ -e "$DATA/icons/asya-kde-ion/apps/scalable/$base.svg" ]] || continue
         if (( DRY_RUN )); then step "would name the icon of ${f##*/}: $base"; continue; fi
         grep -q "^${f}"$'\t' "$saved" 2>/dev/null || printf '%s\t%s\n' "$f" "$icon" >> "$saved"
         sed -i "s|^Icon=$icon\$|Icon=$base|" "$f"
@@ -743,7 +830,7 @@ app_icon_names() {
         icon="$(sed -n 's/^Icon=//p' "$f" | head -1)"
         [[ "$icon" == /* ]] || continue
         base="${icon##*/}"; base="${base%.*}"
-        [[ -e "$DATA/icons/my-kde-ion/apps/scalable/$base.svg" ]] || continue
+        [[ -e "$DATA/icons/asya-kde-ion/apps/scalable/$base.svg" ]] || continue
         dst="$DATA/applications/${f##*/}"
         if [[ -e "$dst" ]] && ! grep -qxF "$dst" "$own" 2>/dev/null; then continue; fi
         sed "s|^Icon=$icon\$|Icon=$base|" "$f" > "$tmp/${f##*/}"
@@ -803,13 +890,14 @@ c_konsole() {
     for svc in $("$QDBUS" 2>/dev/null | grep -o 'org\.kde\.konsole-[0-9]*' || true); do
         for ses in $("$QDBUS" "$svc" 2>/dev/null | grep '^/Sessions/' || true); do
             prof="$("$QDBUS" "$svc" "$ses" org.kde.konsole.Session.profile 2>/dev/null || true)"
-            [[ " ${PKGS[*]} " == *" $prof "* && "$prof" != "$PKG" ]] || continue
+            [[ " ${PKGS[*]} " == *" $prof "* || "$prof" == "$OLD_NAME" || "$prof" == "$OLD_NAME"-* ]] || continue
+            [[ "$prof" != "$PKG" ]] || continue
             run "$QDBUS" "$svc" "$ses" org.kde.konsole.Session.setProfile "$PKG" >/dev/null 2>&1 || true
         done
     done
 }
 
-# The name a package shows (My KDE Dark), written by tools/build.py beside the packages
+# The name a package shows (Asya KDE Dark), written by tools/build.py beside the packages
 shown_name() {
     awk -F'\t' -v id="$1" '$1 == id { print $2 }' "$BUILD/names.tsv"
 }
@@ -849,10 +937,10 @@ c_gtk() {
     fi
 }
 
-# VS Code (and Insiders, VSCodium): the my-kde extension holds both variants as colour themes. It is
+# VS Code (and Insiders, VSCodium): the asya-kde extension holds both variants as colour themes. It is
 # installed through each editor's own command line, which is the only way the editor registers it;
 # the variant chosen here is selected in its settings.json (src/vscode/vscode.py backs up the old one).
-VSCODE_ID="mykde.my-kde-theme"
+VSCODE_ID="asyakde.asya-kde-theme"
 c_vscode() {
     local vsix="$BUILD/vscode/$NAME.vsix" cli found=0 label stamp
     label="$(shown_name "$PKG")"
@@ -1104,18 +1192,18 @@ UNITS="$CONF/systemd/user"
 c_follow() {
     local stage; stage="$(mktemp -d)"
     cp -r "$BUILD/follow" "$stage/follow"
-    rm -f "$stage/follow/my-kde-follow.path" "$stage/follow/my-kde-follow.service"
+    rm -f "$stage/follow/asya-kde-follow.path" "$stage/follow/asya-kde-follow.service"
     cp "$BUILD/names.tsv" "$stage/follow/names.tsv"
     install_tree "$stage/follow" "$DATA/$NAME/follow"
     rm -rf "$stage"
-    install_tree "$BUILD/follow/my-kde-follow.path" "$UNITS/my-kde-follow.path"
-    install_tree "$BUILD/follow/my-kde-follow.service" "$UNITS/my-kde-follow.service"
+    install_tree "$BUILD/follow/asya-kde-follow.path" "$UNITS/asya-kde-follow.path"
+    install_tree "$BUILD/follow/asya-kde-follow.service" "$UNITS/asya-kde-follow.service"
     (( APPLY )) || return 0
     # Plasma's own light/dark switch goes between the dark and light packages of the chosen accent
     setcfg kdeglobals KDE DefaultDarkLookAndFeel "$(lnf_name dark "$ACCENT")"
     setcfg kdeglobals KDE DefaultLightLookAndFeel "$(lnf_name light "$ACCENT")"
     run systemctl --user daemon-reload
-    run systemctl --user enable my-kde-follow.path >/dev/null 2>&1
+    run systemctl --user enable asya-kde-follow.path >/dev/null 2>&1
 }
 
 c_settings() {
@@ -1190,11 +1278,11 @@ c_settings() {
 
 # The task bar: the open apps on the bottom edge (src/bar/task-bar.js). Panels are only changed when
 # asked for (--task-bar); --layout and the Global Theme page's layout bring it with the top bar.
-TASK_BAR_REMOVE='var n=0;panels().forEach(function(p){p.currentConfigGroup=["General"];if(p.readConfig("myKdeTaskBar","")==="true"){p.remove();n++;}});print("removed:"+n);'
+TASK_BAR_REMOVE='var n=0;panels().forEach(function(p){p.currentConfigGroup=["General"];if(p.readConfig("asyaKdeTaskBar","")==="true"){p.remove();n++;}});print("removed:"+n);'
 task_bar() {
     CURRENT="task bar"
     local js="$TASK_BAR_REMOVE" out
-    [[ "$1" == add ]] && js="$(sed "s/{{panel_height}}/$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["panel"]["height"])' "$REPO/palette/my-kde.json")/" "$REPO/src/bar/task-bar.js")"
+    [[ "$1" == add ]] && js="$(sed "s/{{panel_height}}/$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["panel"]["height"])' "$REPO/palette/asya-kde.json")/" "$REPO/src/bar/task-bar.js")"
     if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<$1 the task bar>"; return 0; fi
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>&1)" || { warn "Plasma refused: $out"; return 0; }
     case "$out" in
@@ -1210,7 +1298,7 @@ apply_layout() {
     CURRENT="layout"
     local js="$BUILD/look-and-feel/$LNF_ID/contents/layouts/org.kde.plasma.desktop-layout.js"
     [[ -f "$js" ]] || die "layout script missing: $js"
-    warn "replacing your panels with the my-kde top bar"
+    warn "replacing your panels with the Asya KDE bars"
     local rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc"
     if [[ ! -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" && -f "$rc" ]]; then
         run cp "$rc" "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig"
@@ -1358,7 +1446,7 @@ uninstall() {
     # the cursor is pushed to the session, not only read from kcminputrc
     local cursor
     cursor="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
-    [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
+    [[ "$cursor" != "$OLD_NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
     retire_cursors
     xwayland_cursor
     # the session's Electron line goes with its file (the manifest); the running session forgets it too
@@ -1387,7 +1475,7 @@ uninstall() {
         "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/src/retired/dock-remove.js")" >/dev/null 2>&1 || true
     fi
     # the follower stops before its files go
-    run systemctl --user disable --now my-kde-follow.path >/dev/null 2>&1 || true
+    run systemctl --user disable --now asya-kde-follow.path >/dev/null 2>&1 || true
     # files go before the shell restarts, so it does not start against half-removed packages
     shell_stop
     if [[ -f "$STATE/layout-applied" && -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" ]]; then
@@ -1424,7 +1512,7 @@ uninstall() {
         run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
     fi
     # the task bar, wherever it came from (the marker is ours)
-    if grep -q '^myKdeTaskBar=true' "$CONF/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
+    if grep -q '^asyaKdeTaskBar=true' "$CONF/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
         run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$TASK_BAR_REMOVE" >/dev/null 2>&1 || true
     fi
     # the battery we put in the trays' shown items
@@ -1448,7 +1536,7 @@ uninstall() {
     if [[ -s "$STATE/control-center" ]]; then
         local cc tray taken sni js=""
         while IFS=: read -r _ _ cc tray taken sni; do
-            [[ "$cc" != - ]] && js+="panels().forEach(function(p){p.widgets(\"org.mykde.controlcenter\").forEach(function(w){if(w.id==$cc)w.remove();});});"
+            [[ "$cc" != - ]] && js+="panels().forEach(function(p){p.widgets(\"org.asyakde.controlcenter\").forEach(function(w){if(w.id==$cc)w.remove();});});"
             [[ "$tray" == - ]] && continue
             js+="panels().forEach(function(p){p.widgets(\"org.kde.plasma.systemtray\").forEach(function(w){if(w.id!=$tray)return;w.currentConfigGroup=[\"General\"];"
             js+="function l(k){var v=w.readConfig(k,[]);return typeof v===\"string\"?(v?v.split(\",\"):[]):v;}"
@@ -1459,9 +1547,9 @@ uninstall() {
         # the apps' passive icons the Control Center kept out of every tray (Background.qml) go back
         js+="panels().forEach(function(p){p.widgets(\"org.kde.plasma.systemtray\").forEach(function(w){w.currentConfigGroup=[\"General\"];"
         js+="function l(k){var v=w.readConfig(k,[]);return typeof v===\"string\"?(v?v.split(\",\"):[]):v;}"
-        js+="var ours=l(\"myKdeHiddenPassive\");if(!ours.length)return;"
+        js+="var ours=l(\"asyaKdeHiddenPassive\");if(!ours.length)return;"
         js+="w.writeConfig(\"disabledStatusNotifiers\",l(\"disabledStatusNotifiers\").filter(function(x){return ours.indexOf(x)<0;}));"
-        js+="w.writeConfig(\"myKdeHiddenPassive\",[]);});});"
+        js+="w.writeConfig(\"asyaKdeHiddenPassive\",[]);});});"
         [[ -n "$js" ]] && run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
     fi
     # the desktop's selection markers, where we turned them off
@@ -1531,13 +1619,14 @@ snapshot_once() {
 # Fedora 45 logs in with Plasma Login Manager. It has no theme packages: its greeter is a small
 # Plasma session of the `plasmalogin` user, reading that user's own kdeglobals and plasmarc, and the
 # wallpaper set in /etc/plasmalogin.conf. Theme and font files must be installed system-wide for it
-# to see them. So --system puts copies of the installed my-kde files in /usr/local/share, writes the
+# to see them. So --system puts copies of the installed asya-kde files in /usr/local/share, writes the
 # same settings System Settings' "Apply Plasma Settings" would, and sets the login wallpaper.
-# Everything it changes is backed up once in /var/lib/my-kde and listed in /var/lib/my-kde/manifest;
+# Everything it changes is backed up once in /var/lib/asya-kde and listed in /var/lib/asya-kde/manifest;
 # `--uninstall --system` puts it all back.
 
 SYS_SHARE=/usr/local/share
-SYS_STATE=/var/lib/my-kde
+SYS_STATE=/var/lib/asya-kde
+[[ -d "$SYS_STATE" || ! -d "/var/lib/$OLD_NAME" ]] || SYS_STATE="/var/lib/$OLD_NAME"   # --system moves it
 
 # A path, relative to /usr/local/share, that root may replace: under one of the folders the login
 # screen needs, never a theme the system ships (hicolor, Breeze), never climbing out. Sent to root
@@ -1554,14 +1643,17 @@ sys_rel_ok() {
 # An icon theme of ours (the variant's Ion, the symbolic layer, a Yaru it stands on), the only ones
 # --system copies: Breeze and hicolor follow them in Inherits and the greeter has those itself.
 own_icon_theme() {
-    [[ "$1" =~ ^(my-kde|Yaru)(-[A-Za-z0-9]+)*$ ]]
+    [[ "$1" =~ ^(asya-kde|Yaru)(-[A-Za-z0-9]+)*$ ]]
 }
 
 # Runs as root (sent through sudo with declare -f). $1 install|uninstall, $2 the staging dir.
 sys_root() {
     set -euo pipefail
-    local mode="$1" stage="$2" share=/usr/local/share state=/var/lib/my-kde
+    local mode="$1" stage="$2" share=/usr/local/share state=/var/lib/asya-kde
     local home=/var/lib/plasmalogin conf=/etc/plasmalogin.conf
+    # themed under the theme's old name (until 3.0.0): its backups and its list move to the new one;
+    # the copies and the wallpaper of the old name are in the list and go below
+    if [[ -d /var/lib/my-kde && ! -e "$state" ]]; then mv /var/lib/my-kde "$state"; fi
     as_greeter() { runuser -u plasmalogin -- env HOME="$home" XDG_CONFIG_HOME="$home/.config" "$@"; }
     if [[ "$mode" == uninstall ]]; then
         [[ -d "$state" ]] || { echo "nothing recorded"; return 0; }
@@ -1610,6 +1702,7 @@ sys_root() {
     kept="$(mktemp)"
     while IFS= read -r f; do
         if [[ "$f" == "$share"/* ]] && ! grep -qxF "${f#"$share"/}" "$stage/files"; then rm -rf "$f"
+        elif [[ "$f" == "$home/wallpapers/my-kde.jpg" ]]; then rm -f "$f"
         else echo "$f" >> "$kept"; fi
     done < "$state/manifest"
     mv "$kept" "$state/manifest"
@@ -1629,8 +1722,8 @@ sys_root() {
     command -v restorecon >/dev/null && restorecon -R "$share" >/dev/null 2>&1 || true
     mkdirs "$home/wallpapers"
     chown plasmalogin:plasmalogin "$home/wallpapers"
-    install -o plasmalogin -g plasmalogin -m 644 "$stage/wallpaper.jpg" "$home/wallpapers/my-kde.jpg"
-    grep -qxF "$home/wallpapers/my-kde.jpg" "$state/manifest" || echo "$home/wallpapers/my-kde.jpg" >> "$state/manifest"
+    install -o plasmalogin -g plasmalogin -m 644 "$stage/wallpaper.jpg" "$home/wallpapers/asya-kde.jpg"
+    grep -qxF "$home/wallpapers/asya-kde.jpg" "$state/manifest" || echo "$home/wallpapers/asya-kde.jpg" >> "$state/manifest"
     # settings, as the greeter's own user so the files keep their owner
     local file group key value args g
     while IFS=$'\t' read -r file group key value; do
@@ -1640,7 +1733,7 @@ sys_root() {
         as_greeter kwriteconfig6 --file "$home/.config/$file" "${args[@]}" --key "$key" "$value"
     done < "$stage/settings"
     kwriteconfig6 --file "$conf" --group Greeter --group Wallpaper --group org.kde.image --group General \
-        --key Image "file://$home/wallpapers/my-kde.jpg"
+        --key Image "file://$home/wallpapers/asya-kde.jpg"
     echo "login screen themed"
 }
 
@@ -1751,21 +1844,21 @@ retire_old() {
     local f n=0 rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc" out konsole_open=0
     # a Konsole still open draws its tabs' close button from the old files; they go once none is
     pgrep -u "$UID" -x konsole >/dev/null 2>&1 && konsole_open=1
-    if (( APPLY )) && grep -q '^myKdeDock=true' "$rc" 2>/dev/null; then
+    if (( APPLY )) && grep -q '^asyaKdeDock=true' "$rc" 2>/dev/null; then
         if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<remove the old dock>"
         else
             out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/src/retired/dock-remove.js")" 2>&1)" \
                 || warn "Plasma refused to remove the old dock: $out"
             # the system menu goes back in its place on the bar in the one shell restart at the end
             ORDER_ASKED=1
-            ok "the old dock is gone (the dock was removed from my-kde)"
+            ok "the old dock is gone (the dock was removed from asya-kde)"
         fi
     fi
     while IFS= read -r f; do
         [[ -n "$f" ]] || continue
         if [[ -e "$f" ]]; then run rm -rf "$f"; n=$((n + 1)); fi
         (( DRY_RUN )) || { grep -vxF "$f" "$MANIFEST" > "$MANIFEST.tmp" || true; mv "$MANIFEST.tmp" "$MANIFEST"; }
-    done < <(python3 - "$REPO/palette/my-kde.json" "$MANIFEST" "$konsole_open" <<'PY'
+    done < <(python3 - "$REPO/palette/asya-kde.json" "$MANIFEST" "$konsole_open" <<'PY'
 import json, os, re, sys
 a = json.load(open(sys.argv[1], encoding="utf-8"))["accents"]
 kept_yaru = set(a["yaru"].values())
@@ -1794,17 +1887,17 @@ PY
 # choice, 2026-12-11). An earlier install is put back: the cursor setting returns to what it was before
 # that install (or Breeze), and the cursor files go.
 retire_cursors() {
-    local old="$DATA/icons/$NAME-cursors" defs="$CONF/kdedefaults/kcminputrc" cur prev
+    local old="$DATA/icons/$OLD_NAME-cursors" defs="$CONF/kdedefaults/kcminputrc" cur prev
     # choosing the global theme wrote its cursor into Plasma's defaults layer: our defaults say Breeze now
-    if [[ "$(kreadconfig6 --file "$defs" --group Mouse --key cursorTheme 2>/dev/null || true)" == "$NAME-cursors" ]]; then
+    if [[ "$(kreadconfig6 --file "$defs" --group Mouse --key cursorTheme 2>/dev/null || true)" == "$OLD_NAME-cursors" ]]; then
         run kwriteconfig6 --file "$defs" --group Mouse --key cursorTheme breeze_cursors
         step "cursor default back to breeze_cursors"
         run plasma-apply-cursortheme breeze_cursors >/dev/null 2>&1 || true
     fi
     cur="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme || true)"
-    if [[ "$cur" == "$NAME-cursors" ]]; then
+    if [[ "$cur" == "$OLD_NAME-cursors" ]]; then
         prev="$(grep -F "kcminputrc|Mouse|cursorTheme"$'\t' "$BACKUP" 2>/dev/null | head -1 | cut -f2 || true)"
-        if [[ -z "$prev" || "$prev" == __UNSET__ || "$prev" == "$NAME-cursors" ]]; then
+        if [[ -z "$prev" || "$prev" == __UNSET__ || "$prev" == "$OLD_NAME-cursors" ]]; then
             run kwriteconfig6 --notify --file kcminputrc --group Mouse --key cursorTheme --delete
             prev=breeze_cursors
         else
@@ -1875,7 +1968,7 @@ doctor() {
     # the places sidebar's inset rides on how Dolphin is started (dolphin.py launch): the D-Bus
     # service must still go through plasma-dolphin.service, and both ways must still carry the sheet
     if command -v dolphin >/dev/null 2>&1; then
-        local svc entry="$DATA/applications/org.kde.dolphin.desktop" dropin="$CONF/systemd/user/plasma-dolphin.service.d/my-kde.conf"
+        local svc entry="$DATA/applications/org.kde.dolphin.desktop" dropin="$CONF/systemd/user/plasma-dolphin.service.d/asya-kde.conf"
         svc="$(grep -h '^SystemdService=' /usr/share/dbus-1/services/org.kde.dolphin.FileManager1.service 2>/dev/null || true)"
         if [[ "$svc" != "SystemdService=plasma-dolphin.service" ]]; then
             doc_bad "Dolphin's D-Bus service no longer starts plasma-dolphin.service: a folder opened from another app has no sidebar inset (src/dolphin/dolphin.py launch)"
@@ -1891,7 +1984,7 @@ doctor() {
     CURRENT="plasmoids"
     # the Control Center reads KDE's network, Bluetooth, audio, media and KDE Connect modules, some of
     # them Plasma's private ones: after an update each tile must still find its module and types
-    local ccdir="$DATA/plasma/plasmoids/org.mykde.controlcenter/contents/ui" runner probe
+    local ccdir="$DATA/plasma/plasmoids/org.asyakde.controlcenter/contents/ui" runner probe
     if [[ -d "$ccdir" ]]; then
         runner="$(command -v qml-qt6 || command -v qml6 || true)"
         local qmlroot mod gone=() bad=""
@@ -1972,25 +2065,25 @@ for s in cp.sections():
         panels.add(s)
 for s in cp.sections():
     parent = next((p for p in panels if s.startswith(p + "][")), None)
-    if parent and cp.get(s, "plugin", fallback="") == "org.mykde.clockdrawer":
+    if parent and cp.get(s, "plugin", fallback="") == "org.asyakde.clockdrawer":
         bar = True
-    if s.endswith("][General") and s[:-len("][General")] in panels and cp.get(s, "myKdeDock", fallback="") == "true":
+    if s.endswith("][General") and s[:-len("][General")] in panels and cp.get(s, "asyaKdeDock", fallback="") == "true":
         dock = True
 print(" ".join(x for x, on in (("bar", bar), ("dock", dock)) if on))
 PY
 )"
     if [[ -f "$STATE/layout-applied" && "$have" != *bar* ]]; then
-        doc_bad "the my-kde top bar is gone from your panels: ./install.sh --layout puts it back (and saves the panels you have)"
+        doc_bad "the asya-kde top bar is gone from your panels: ./install.sh --layout puts it back (and saves the panels you have)"
     fi
     # the dock an earlier release added: ./install.sh takes it away (retire_old)
-    [[ "$have" == *dock* ]] && doc_bad "the old my-kde dock is still there: ./install.sh removes it"
+    [[ "$have" == *dock* ]] && doc_bad "the old asya-kde dock is still there: ./install.sh removes it"
     [[ ( "$have" == *bar* || ! -f "$STATE/layout-applied" ) && "$have" != *dock* ]] && ok "the panels are ours${have:+ ($have)}"
     # a bar made anew (System Settings applying the theme's layout, a reset) is not in the once-per-bar
     # record, so its tray may hold the system items the Control Center took, and its arrow
     # (2026-12-23). A bar recorded there is the user's to change.
     local stray
     stray="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
-        'panels().forEach(function(p){if(!p.widgets("org.mykde.clockdrawer").length)return;p.widgets("org.kde.plasma.systemtray").forEach(function(t){t.currentConfigGroup=["General"];if(String(t.readConfig("extraItems","")).indexOf("org.kde.plasma.networkmanagement")>=0)print(p.id+" ");});});' 2>/dev/null || true)"
+        'panels().forEach(function(p){if(!p.widgets("org.asyakde.clockdrawer").length)return;p.widgets("org.kde.plasma.systemtray").forEach(function(t){t.currentConfigGroup=["General"];if(String(t.readConfig("extraItems","")).indexOf("org.kde.plasma.networkmanagement")>=0)print(p.id+" ");});});' 2>/dev/null || true)"
     for line in $stray; do
         cut -d: -f2 "$STATE/control-center" 2>/dev/null | grep -qx "$line" \
             || doc_bad "the bar was made anew and its tray holds the items the Control Center took: ./install.sh plasma takes them out"
@@ -2076,7 +2169,7 @@ PY
 
     CURRENT="plasma"
     # Electron apps keep their menus in their windows while the bar has the Global Menu
-    if [[ ! -f "$CONF/environment.d/60-my-kde-electron-menu.conf" ]]; then doc_bad "Electron apps would lose their menus: ./install.sh plasma"
+    if [[ ! -f "$CONF/environment.d/60-asya-kde-electron-menu.conf" ]]; then doc_bad "Electron apps would lose their menus: ./install.sh plasma"
     elif ! systemctl --user show-environment 2>/dev/null | grep -qx 'ELECTRON_FORCE_WINDOW_MENU_BAR=1'; then doc_bad "Electron's menu line is not in this session yet: log in again, or ./install.sh plasma"
     else ok "Electron apps keep their menus in their windows"
         # an Electron app started before the line was set keeps its menu out of reach until restarted
@@ -2094,18 +2187,18 @@ PY
     CURRENT="fonts"
     local fam fams; fams="$(fc-list : family 2>/dev/null)"
     off=0
-    for fam in "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["fonts"]["ui"])' "$REPO/palette/my-kde.json")" \
-               "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["fonts"]["mono"])' "$REPO/palette/my-kde.json")"; do
+    for fam in "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["fonts"]["ui"])' "$REPO/palette/asya-kde.json")" \
+               "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["fonts"]["mono"])' "$REPO/palette/asya-kde.json")"; do
         grep -qxF "$fam" <<< "$fams" || { doc_bad "font $fam is not found by fontconfig: ./install.sh fonts"; off=1; }
     done
     (( off )) || ok "Ubuntu Sans and Ubuntu Sans Mono are found"
 
     CURRENT="follow"
-    if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]]; then
-        if systemctl --user is-active --quiet my-kde-follow.path 2>/dev/null; then
+    if [[ -e "$CONF/systemd/user/asya-kde-follow.path" ]]; then
+        if systemctl --user is-active --quiet asya-kde-follow.path 2>/dev/null; then
             ok "the follower is running (a theme switch in System Settings reaches every component)"
         else
-            doc_bad "the follower is not running: systemctl --user enable --now my-kde-follow.path"
+            doc_bad "the follower is not running: systemctl --user enable --now asya-kde-follow.path"
         fi
     fi
 
@@ -2132,13 +2225,13 @@ if (( DOCTOR )); then
     if doctor; then exit 0; else exit 1; fi
 fi
 
-# One my-kde run at a time: the follower takes the same lock, so a theme switch made just before
+# One asya-kde run at a time: the follower takes the same lock, so a theme switch made just before
 # this does not run alongside it (both wrote kdeglobals and restarted the shell)
 if (( ! DRY_RUN )); then
     exec 9> "$STATE/lock"
     if ! flock -n 9; then
         step "waiting for the follower or another install to finish (up to 2 minutes)"
-        flock -w 120 9 || die "another my-kde run is still busy; try again in a minute"
+        flock -w 120 9 || die "another asya-kde run is still busy; try again in a minute"
     fi
 fi
 
@@ -2160,6 +2253,7 @@ CURRENT="build"
 step "python3 tools/build.py"
 python3 "$REPO/tools/build.py" >/dev/null
 
+rename_panels
 CURRENT="cursors"
 retire_cursors
 CURRENT="retired"
@@ -2175,7 +2269,7 @@ remember_versions
 follow_release
 
 # One stop and start of the shell for everything this run needs it for: it loads widget code and
-# its application style only at start, and the order the bar scripts asked for (myKdeOrder) is
+# its application style only at start, and the order the bar scripts asked for (asyaKdeOrder) is
 # written while it is stopped, because it saves its own on quit: what a script wrote may reach the
 # file only then. An order a failed run left behind is taken too.
 appletsrc="$CONF/plasma-org.kde.plasma.desktop-appletsrc"
@@ -2198,6 +2292,7 @@ if (( APPLY && (RESTART_SHELL || ORDER_ASKED) )); then
         rm -rf "$CACHE/union"
     fi
 fi
+rename_finish
 if (( LAYOUT )); then apply_layout
 elif [[ ! -f "$STATE/layout-applied" ]] && (( ! DRY_RUN )); then
     CURRENT="layout"; step "your panels were left as they are: ./install.sh --layout puts in the top bar (backs them up first)"
@@ -2214,4 +2309,4 @@ elif [[ -d "$SYS_STATE" ]] && (( ! DRY_RUN )); then
 fi
 
 CURRENT="done"
-if (( DRY_RUN )); then ok "dry run: nothing was changed"; else ok "my-kde is installed"; fi
+if (( DRY_RUN )); then ok "dry run: nothing was changed"; else ok "Asya KDE is installed"; fi

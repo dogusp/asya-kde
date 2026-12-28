@@ -1,0 +1,6 @@
+[Unit]
+Description=asya-kde: apply the variant of the active global theme
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/.local/share/{{name}}/follow/asya-kde-follow.sh

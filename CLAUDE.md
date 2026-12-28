@@ -1,4 +1,4 @@
-# my-kde
+# asya-kde
 
 The user's own KDE Plasma 6 theme: **written end to end in this repo, installed by one script and updated by
 the same script.** The goal is not a setup stitched together from downloaded parts, but one coherent whole
@@ -30,7 +30,7 @@ project skill: `.claude/skills/kde-plasma-theme/SKILL.md`. Read it before touchi
 - **User space first.** Everything installs under `~/.local/share` and `~/.config`. The only thing that
   needs root is the login screen (Plasma Login Manager: `/usr/local/share`, the greeter's config in
   `/var/lib/plasmalogin/.config`, `/etc/plasmalogin.conf`): it is a separate step (`--system`), asks for
-  `sudo` explicitly, backs up to `/var/lib/my-kde`, and the user install works fully without it.
+  `sudo` explicitly, backs up to `/var/lib/asya-kde`, and the user install works fully without it.
 - **Never touch the panel layout unasked.** `plasma-apply-lookandfeel --resetLayout` or an `evaluateScript`
   layout wipes the user's panels; it only runs with the `--layout` flag, after a warning and a backup.
 - **The lock screen can lock the user out.** A broken `LockScreen.qml` makes the session impossible to
@@ -42,7 +42,7 @@ project skill: `.claude/skills/kde-plasma-theme/SKILL.md`. Read it before touchi
   Something is "working" only after it was installed and looked at in Plasma; if it was not, say so. The
   machine is the user's own: their screen shows private work, so screenshots are cropped to the surface
   being checked, and their apps are not closed or rearranged.
-- **The repository is public** (github.com/dogusp/my-kde). Nothing private goes into it: no host
+- **The repository is public** (github.com/dogusp/asya-kde). Nothing private goes into it: no host
   names, IPs, paths from the developer's machine, credentials or work information.
   Check the diff for these before every commit.
 
@@ -52,6 +52,7 @@ project skill: `.claude/skills/kde-plasma-theme/SKILL.md`. Read it before touchi
 palette/              design tokens (colors, dark/light variants), the single source of truth
 src/<component>/      templates and hand-written sources (SVG, QML, INI templates)
 tools/build.py        palette + templates -> build/ (stdlib python3, deterministic output)
+src/rename/           moves an install made as my-kde (before 3.0.0) to the new name; install.sh runs it once
 docs/DESIGN.md        the design system: tokens, states, shapes, checklist
 tools/check.py        static checks (also CI): palette, no hand-written colour, deterministic build, outputs parse
 tools/measure.py      where each strip of a screenshot starts and ends, against space.gutter (alignment)
@@ -71,19 +72,19 @@ Components and where they install (details in the skill):
 | Window decoration (Aurorae, SVG) | `~/.local/share/aurorae/themes/` |
 | Application style (CSS for Union, layered on its Breeze style; KDE Flatpaks get a copy) | `~/.local/share/union/styles/`, `~/.var/app/<id>/data/union/styles/` |
 | Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
-| Icons (Ion, our own set from `src/ion/` via `tools/ion.py`, both variants; under it Ubuntu's Yaru 26.04 from `src/yaru/` and the `my-kde-symbolic` layer; one index theme per variant) | `~/.local/share/icons/` |
-| Mouse pointer (ful1e5's "macOS" cursors from `src/cursors/`, unchanged, as `my-kde-macos`; chosen once) | `~/.icons/my-kde-macos/` |
-| GTK layer (over Breeze GTK, both variants; libadwaita colours and corners in the GTK4 file only; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
+| Icons (Ion, our own set from `src/ion/` via `tools/ion.py`, both variants; under it Ubuntu's Yaru 26.04 from `src/yaru/` and the `asya-kde-symbolic` layer; one index theme per variant) | `~/.local/share/icons/` |
+| Mouse pointer (ful1e5's "macOS" cursors from `src/cursors/`, unchanged, as `asya-kde-macos`; chosen once) | `~/.icons/asya-kde-macos/` |
+| GTK layer (over Breeze GTK, both variants; libadwaita colours and corners in the GTK4 file only; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/asya-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
 | Konsole colors + profile (and its window without toolbars) | `~/.local/share/konsole/`, `~/.local/share/kxmlgui5/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` and `window.titleBarStyle` in its `settings.json` |
 | Wallpaper | `~/.local/share/wallpapers/` |
 | Window switcher (Alt+Tab, QML) | `~/.local/share/kwin/tabbox/` |
-| Dolphin commander (settings and shortcuts; the sidebar's style sheet and how Dolphin starts with it) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc`, `~/.local/share/my-kde/dolphin/`, `~/.local/share/applications/org.kde.dolphin.desktop`, `~/.config/systemd/user/plasma-dolphin.service.d/` |
+| Dolphin commander (settings and shortcuts; the sidebar's style sheet and how Dolphin starts with it) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc`, `~/.local/share/asya-kde/dolphin/`, `~/.local/share/applications/org.kde.dolphin.desktop`, `~/.config/systemd/user/plasma-dolphin.service.d/` |
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
-| JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml`, `colors.scheme.xml` and our line in `pluginUpdateSources.xml` in the IDE's `options/` |
-| Other apps (Freelens theme, Teams for Linux theme, KeePassXC in our colours on Breeze's style, Firefox's and Chrome's window buttons; each only if installed) | `~/.local/share/my-kde/apps/`, `~/.config/Freelens/themes/my-kde.yaml` + `lens-user-store.json`, Teams' `themes/my-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini`, its menu entry with `-style breeze` in `~/.local/share/applications/`, a marked block in each Firefox profile's `chrome/userChrome.css` and `user.js`, `extensions.theme.system_theme` in each Chrome or Chromium profile's `Preferences` |
-| Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
+| JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/asya-kde-theme.jar`, `laf.xml`, `colors.scheme.xml` and our line in `pluginUpdateSources.xml` in the IDE's `options/` |
+| Other apps (Freelens theme, Teams for Linux theme, KeePassXC in our colours on Breeze's style, Firefox's and Chrome's window buttons; each only if installed) | `~/.local/share/asya-kde/apps/`, `~/.config/Freelens/themes/asya-kde.yaml` + `lens-user-store.json`, Teams' `themes/asya-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini`, its menu entry with `-style breeze` in `~/.local/share/applications/`, a marked block in each Firefox profile's `chrome/userChrome.css` and `user.js`, `extensions.theme.system_theme` in each Chrome or Chromium profile's `Preferences` |
+| Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/asya-kde/follow/`, `~/.config/systemd/user/asya-kde-follow.{path,service}` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
 
 The application style is **our own CSS for Union**, Plasma's data-driven style engine (package
@@ -153,17 +154,22 @@ Every release goes through `tools/release.sh`, so no step is forgotten and none 
    `./install.sh --system` (the login screen's copy) is due.
 
 The private scan reads the machine's own traces (home, user, host, private addresses, e-mail) and
-the patterns in `~/.config/my-kde/private-patterns`, which stays out of the repository: the words
+the patterns in `~/.config/asya-kde/private-patterns`, which stays out of the repository: the words
 in it are the private ones. A match stops the release; never work round it, take the trace out.
 Versions: the patch number for fixes and redrawn icons, the minor one for a new component or a
 visible change of direction.
 
 ## Design decisions
 
-- **Name: `my-kde`** (2026-12-10; 2026-12-12 the shown names became "My KDE Dark" and "My KDE Light",
-  "My KDE" for shared packages, ids unchanged; 2026-12-14 they carry the accent: "My KDE Dark Blue"). Used as the package name for every component (`my-kde.colors`,
-  `desktoptheme/my-kde`, `aurorae/themes/my-kde`, ...); the look-and-feel id is
-  `org.mykde.desktop`.
+- **Name: Asya KDE, `asya-kde`** (2026-12-28, the user; `my-kde`, "My KDE", from 2026-12-10 to 3.0.0). The
+  shown names carry the accent: "Asya KDE Dark Blue"; "Asya KDE" for shared packages. `asya-kde` is the
+  package name of every component (`asya-kde.colors`, `desktoptheme/asya-kde`, `aurorae/themes/asya-kde`, ...),
+  the look-and-feel id is `org.asyakde.desktop`, the widgets are `org.asyakde.*`. Everything was renamed, ids
+  too (the user's pick over the shown names alone), and an install under the old name is moved by the
+  first run (`src/rename/rename.py`, `rename_*` in `install.sh`); `check.py` keeps the old name out of
+  everything but that move and the history. The older decisions below are written with the new names.
+- **Not Asya OS** (2026-12-28, the user): only the name is shared. Asya, the user's distribution, is a
+  project of its own; nothing about it comes in here, and the README says the two are separate.
 - **Target: Fedora 45 KDE Plasma Edition** (2026-12-10). Wayland only; X11 is not a target. Fedora specifics
   are in the skill's "Fedora" section.
 - **macOS's look, dark and light** (2026-12-21, the user: "the colours macOS uses in its dark and
@@ -245,7 +251,7 @@ visible change of direction.
   each, killed with SIGKILL after a question that names the apps sharing the process (a browser and
   its web apps are one process). **The mark** is our own, drawn in Ion (option A of six the user
   was shown): an orbit with an ion on it, the palette's and the icon set's name; the splash shows
-  it too. The widget's id stays `org.mykde.launcher`, so existing bars keep it.
+  it too. The widget's id stays `org.asyakde.launcher`, so existing bars keep it.
 - **No dock** (2026-12-21, the user: "no dock option in the theme any more, we remove it
   entirely"). The dock, its forty editions, its Downloads stack and trash widgets and the framed
   launcher icon are gone; `--dock` stops with a message. Install takes an existing dock away once
@@ -253,7 +259,7 @@ visible change of direction.
   dock below is history.
 - **A task bar at the bottom** (2026-12-23, the user: "a tray at the bottom where I see the open programs
   and click them", then "as tall as the top bar and exactly its design, not icons but wide, side by
-  side"; option A of three designs, a box each; every window its own box). `org.mykde.tasks`, our own
+  side"; option A of three designs, a box each; every window its own box). `org.asyakde.tasks`, our own
   widget over Plasma's task model: the clock's pill per window, the one in use stronger, at most
   200 px wide. Always shown, as long as the screen. Not the dock back: no pins, no launcher, no
   Downloads or trash. Layouts bring it; existing panels only get it with `--task-bar`.
@@ -277,8 +283,8 @@ visible change of direction.
   and GTK3 apps change at their next start.
 - **Dark and light** (2026-12-10 dark only; 2026-12-12 the user asked for a light one too and picked
   option B, "Ion Mist" (its colours superseded by macOS's, 2026-12-21): a soft light grey, `bg0 #d8dce3` … `bg2 #e9ecf0`, `fg #232831`, accent `#2a62bc`;
-  never pure white). The light colours live in `palette/my-kde.json` under `variants.light`; every
-  per-variant component builds twice (`my-kde`, `my-kde-light`, look-and-feel `org.mykde.desktop.light`),
+  never pure white). The light colours live in `palette/asya-kde.json` under `variants.light`; every
+  per-variant component builds twice (`asya-kde`, `asya-kde-light`, look-and-feel `org.asyakde.desktop.light`),
   both are installed, `./install.sh --light` / `--dark` applies one and is remembered. The bar's widgets
   and Alt+Tab are one package each and pick colours at run time from the theme's lightness
   (generated `Palette.js`). The light terminal is opaque: the dark wallpaper smudged through it.
@@ -325,7 +331,7 @@ visible change of direction.
   "we will never use our own icons", plain Yaru from Ubuntu 26.04, no community sets, no Kubuntu or
   other flavours). `src/yaru/` holds Ubuntu 26.04's package `yaru-theme-icon_26.04.5.1ubuntu_all.deb`
   unchanged (sha256 checked); `install.sh icons` unpacks its themes and `yaru.py` makes the
-  `my-kde-symbolic` layer: Yaru's monochrome icons in the text colour (GTK does that on Ubuntu, KDE
+  `asya-kde-symbolic` layer: Yaru's monochrome icons in the text colour (GTK does that on Ubuntu, KDE
   only for `ColorScheme-Text`), also under the plain names KDE apps ask for (`edit-copy`, `tab-new`)
   and a short map of KDE-only names onto the Yaru drawing that means the same (`view-right-close`).
   The one composed icon (2026-12-15, the user asked): the charging battery, Yaru's battery with Yaru's bolt set inside (cut out of the charge), because Yaru's bolt beside it read as two icons; its green charge is the text colour. Discover's urgent-update badge in the tray is likewise in the text colour (2026-12-15), not Yaru's amber; a low battery keeps its colours. KDE apps Ubuntu draws too take Ubuntu's app icon in the variant's accent (`APP_NAMES`: Dolphin
@@ -380,7 +386,7 @@ visible change of direction.
   tried and dropped). ful1e5's "macOS" cursors (github.com/ful1e5/apple_cursor v2.0.1, GPL-3.0,
   the KDE Store's macOS cursor theme), black. **Shipped by the theme** (the same day, the user:
   "put it in the repo"): the release archive unchanged in `src/cursors/` (sha256 checked by
-  `build.py` and `check.py`), built as `my-kde-macos` (our own name, so a store copy never
+  `build.py` and `check.py`), built as `asya-kde-macos` (our own name, so a store copy never
   collides) into `~/.icons`: Plasma 6.8's cursor settings look only in `~/.icons` and the system
   folders, not `~/.local/share/icons`. Chosen once (`$STATE/cursor`), so a pointer the user picks
   later stays; the global themes name it as their default; `--system` copies it for the login
@@ -439,7 +445,7 @@ visible change of direction.
   keeps its menu extras; the camera and Caps Lock stay Plasma's own indicators, which show on the
   bar only while in use (so they never sit behind an arrow; a dot of our own was not needed).
   Declined: keeping the arrow, or rewriting the tray to hold the apps' icons too. Built the same
-  day: `org.mykde.controlcenter`, one file per tile, each read through a Loader so a Plasma update
+  day: `org.asyakde.controlcenter`, one file per tile, each read through a Loader so a Plasma update
   that moves one module empties one tile, not the popup (`--doctor` compiles every file against the
   installed modules, `src/bar/control-center-probe.qml`). The glyph is the canvas's own (the user:
   "that icon, it is great"). Night Light switches KWin's Night Light itself (Plasma's own button
@@ -464,7 +470,7 @@ visible change of direction.
   off the bar, as macOS keeps such apps out of its menu bar, so the arrow never comes back.
   `Background.qml` reads Plasma's own `StatusNotifierModel` and writes the passive ids into the
   tray's `disabledStatusNotifiers` through `evaluateScript` (it takes effect at once, checked),
-  noting them in `myKdeHiddenPassive` so it only ever takes back what it put there (an app that
+  noting them in `asyaKdeHiddenPassive` so it only ever takes back what it put there (an app that
   turns active again, `--uninstall`); ids in the tray's `shownItems` are left alone. A click calls
   the app's own `Activate` (or `ContextMenu` for a menu-only icon) over D-Bus; an app that answers
   neither (Cloudflare WARP's Ayatana icon has only a D-Bus menu, which only the tray can draw) is
@@ -489,7 +495,7 @@ visible change of direction.
 - **The clock is only a clock** (2026-12-15, the user: open apps need not show in the bar any more,
   the dock has them): date and time in the pill, a month calendar on click or `Meta+Space`. The marks
   under the time and the hover shelf of windows went (2026-12-14 the shelf had one tile per window).
-  The widget's id stays `org.mykde.clockdrawer`, so existing bars keep it.
+  The widget's id stays `org.asyakde.clockdrawer`, so existing bars keep it.
 - **Meta opens Overview, like GNOME's Activities** (2026-12-21, option A of three; the user: the open
   windows to click and a search for a new program on one key, "like GNOME"). KWin's own Overview on
   Meta alone: the current desktop's windows, the desktops
@@ -638,13 +644,13 @@ visible change of direction.
   tabs open with one pane. Union's dial handle ignores the CSS size (its `Dial.qml` sets no
   implicit size from the style): upstream, not fixable from data.
 - **Usage in the bar** (2026-12-12): like the macOS menu bar stats apps, our own plasmoid
-  (`org.mykde.sysmon`) before the tray, reading Plasma's own sensors (`org.kde.ksysguard.sensors`):
+  (`org.asyakde.sysmon`) before the tray, reading Plasma's own sensors (`org.kde.ksysguard.sensors`):
   CPU, memory and network (down/up) as caption-over-value text in the monospace font ; network is its two
   rates stacked, down over up, with no caption: a "NET" caption over both on one line was tried on
   2026-12-15 and the user preferred them stacked). Mini graphs in the bar
   were built first and dropped by the user ("too scattered"); graphs live only in the click popup.
   No disk or temperature. Values turn amber above 80 %, red above 95 %.
-- **Separators on the bar** (2026-12-12, the user asked): `org.mykde.separator`, the same 18 px
+- **Separators on the bar** (2026-12-12, the user asked): `org.asyakde.separator`, the same 18 px
   border-colour line as the one before the active app's name, between usage and the tray, to gather
   the groups. The one between the launcher and the desktop dots went on 2026-12-16 (see the dock:
   the bar and the dock read as one L) and came back on 2026-12-21 for a bar with no dock (the user
@@ -712,7 +718,7 @@ visible change of direction.
 - **File type and folder icons stay Breeze's** (2026-12-13 to 2026-12-14): our own file type set and
   folders were rejected; never redraw them. Since 2026-12-14 they are Yaru's, like every icon.
 - **Dock: optional, option A of the dock canvas** (2026-12-14 to 2026-12-21, removed; see No dock). Every global theme has a Dock
-  edition (`org.mykde.desktop….dock`, "My KDE Dark Blue Dock"; forty in all, the user's pick,
+  edition (`org.asyakde.desktop….dock`, "Asya KDE Dark Blue Dock"; forty in all, the user's pick,
   2026-12-14): choosing one in System Settings adds the dock (the follower runs `src/dock/add.js`),
   a plain one removes it, and the edition's layout script adds it when the page applies layouts.
   `./install.sh --dock` / `--no-dock` choose the edition and add or remove one
@@ -721,8 +727,8 @@ visible change of direction.
   Settings at first, no browser or editor since 2026-12-14; apps opened later line up right of
   the pinned ones, and a separator between the two was asked for and declined on 2026-12-14: Plasma's
   task manager cannot take one, our own would mean rewriting it), our separator, and
-  our own Downloads stack (`org.mykde.stack`: newest first, grid with previews or a list, switched in
-  its popup's header) and trash (`org.mykde.trash`). Floating, centred, fit to content, 56 px, hides
+  our own Downloads stack (`org.asyakde.stack`: newest first, grid with previews or a list, switched in
+  its popup's header) and trash (`org.asyakde.trash`). Floating, centred, fit to content, 56 px, hides
   while a window covers it (dodge windows); size and hiding are Plasma's own panel settings, as on
   macOS. Plasma's Folder View and trash could not match the apps, hence our own. An open app has a
   short line under its icon, the active one in the accent: the user picked Plasma's task manager

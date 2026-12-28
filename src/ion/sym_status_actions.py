@@ -67,7 +67,7 @@ def close_round(s):
 # the x inside a small round button (a tab's close, 2026-12-21): Union 6.8 draws the close icon over
 # the whole button, so the x is drawn small on the 16 grid and sits inside the button's circle. A name
 # of our own, so no app's "close" action shrinks with it. Its x is BUTTON_CLOSE_* in sym_status_kit.
-@symbolic("my-kde-button-close", ["my-kde-button-close"], group="actions")
+@symbolic("asya-kde-button-close", ["asya-kde-button-close"], group="actions")
 def button_close(s):
     box(s, 0, 0, 16, 16)
     line(s, BUTTON_CLOSE_X, width=BUTTON_CLOSE_WIDTH)

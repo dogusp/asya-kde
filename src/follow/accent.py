@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""my-kde: the accent of ours nearest a colour KDE's accent picker wrote (kdeglobals [General]
+"""asya-kde: the accent of ours nearest a colour KDE's accent picker wrote (kdeglobals [General]
 AccentColor), printed as its name.
 
 System Settings > Colours offers its own accents (ten swatches, any colour, or one from the

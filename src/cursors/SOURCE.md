@@ -13,9 +13,9 @@ cursor theme on the KDE Store, the store's nearest to macOS's pointer (the user'
   `v2.0.1` tag.
 
 `tools/build.py cursors` takes the black theme (`macOS/cursors/`, every Xcursor and link) and the
-licence out of it and writes our own `index.theme` beside them, under the name `my-kde-macos`, so
+licence out of it and writes our own `index.theme` beside them, under the name `asya-kde-macos`, so
 it never collides with a copy taken from the store. `install.sh cursors` puts it in
-`~/.icons/my-kde-macos`: Plasma 6.8's cursor settings look only in `~/.icons` and the system
+`~/.icons/asya-kde-macos`: Plasma 6.8's cursor settings look only in `~/.icons` and the system
 folders, not in `~/.local/share/icons` (`kcms/cursortheme/xcursor/thememodel.cpp`, `searchPaths`).
 
 To move to a newer release: replace the archive, update `CURSOR_ARCHIVE` and `CURSOR_SHA256` in

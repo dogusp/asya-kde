@@ -1,5 +1,5 @@
 /*
- * my-kde window switcher (Alt+Tab): live previews of the windows in a row, wrapping
+ * asya-kde window switcher (Alt+Tab): live previews of the windows in a row, wrapping
  * to more rows when there are many. The chosen one is ringed in the accent over the
  * selection tint; under each preview the app's icon and its title.
  */

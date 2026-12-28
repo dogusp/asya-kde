@@ -14,7 +14,7 @@ QQC2.ApplicationWindow {
     width: 1000
     height: 640
     visible: true
-    title: "my-kde: controls"
+    title: "asya-kde: controls"
 
     header: QQC2.ToolBar {
         RowLayout {

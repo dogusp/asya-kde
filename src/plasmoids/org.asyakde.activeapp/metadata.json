@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "org.asyakde.activeapp",
+    "Name": "Active App",
+    "Description": "Icon and name of the app you are in.",
+    "Icon": "window",
+    "Category": "Windows and Tasks",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/asya-kde"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

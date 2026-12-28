@@ -28,21 +28,21 @@ function list(w, key) {
 }
 
 panels().forEach(function (p) {
-    var clocks = p.widgets("org.mykde.clockdrawer");
+    var clocks = p.widgets("org.asyakde.clockdrawer");
     if (!clocks.length || done.indexOf("," + p.id + ",") >= 0) return;
     p.currentConfigGroup = ["General"];
     // an order another bar script of this run asked for comes first (src/bar/panel_order.py writes it)
-    var order = String(p.readConfig("myKdeOrder", "") || p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
+    var order = String(p.readConfig("asyaKdeOrder", "") || p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
     var clock = String(clocks[0].id);
     if (order.indexOf(clock) < 0) return;   // no order saved yet: try on the next run
 
     var cc = "-";
-    if (!p.widgets("org.mykde.controlcenter").length) {
-        cc = String(p.addWidget("org.mykde.controlcenter").id);
+    if (!p.widgets("org.asyakde.controlcenter").length) {
+        cc = String(p.addWidget("org.asyakde.controlcenter").id);
         order = order.filter(function (x) { return x !== cc; });
         order.splice(order.indexOf(clock), 0, cc);
         p.currentConfigGroup = ["General"];
-        p.writeConfig("myKdeOrder", order.join(";"));
+        p.writeConfig("asyaKdeOrder", order.join(";"));
     }
 
     var trays = p.widgets("org.kde.plasma.systemtray");

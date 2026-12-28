@@ -7,7 +7,7 @@ desktop, the lock screen and the login screen, in the dark and the light variant
 black, clean and soft.
 
 Drawn from the palette, not photographed: the colours, sizes, blur and grain are the `wallpaper`
-block of `palette/my-kde.json`, and `wallpaper_svg()` in `tools/build.py` turns them into an SVG.
+block of `palette/asya-kde.json`, and `wallpaper_svg()` in `tools/build.py` turns them into an SVG.
 Python's standard library can neither blur nor write JPEG, so the picture is rendered once and
 committed:
 

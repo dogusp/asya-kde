@@ -78,8 +78,8 @@ UI_RC = os.path.join(DATA, "kxmlgui5/dolphin/dolphinui.rc")
 PLACES = os.path.join(DATA, "user-places.xbel")
 CONF = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 ENTRY = "org.kde.dolphin.desktop"
-ENTRY_MARK = "X-MyKDE-StyleSheet=places"
-DROPIN = os.path.join(CONF, "systemd/user/plasma-dolphin.service.d/my-kde.conf")
+ENTRY_MARK = "X-AsyaKDE-StyleSheet=places"
+DROPIN = os.path.join(CONF, "systemd/user/plasma-dolphin.service.d/asya-kde.conf")
 STATE_RC = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local/state"),
                         "dolphinstaterc")
 
@@ -665,7 +665,7 @@ def launch(qss):
                 write_text(dst, text, newline="\n")
                 _out("write", dst)
     # the D-Bus service: org.freedesktop.FileManager1 is activated through plasma-dolphin.service
-    text = ("# written by my-kde (src/dolphin/dolphin.py): Dolphin's places sidebar inset, see there\n"
+    text = ("# written by asya-kde (src/dolphin/dolphin.py): Dolphin's places sidebar inset, see there\n"
             "[Service]\nExecStart=\nExecStart=%s --daemon -stylesheet %s\n" % (_arg(shutil.which("dolphin") or "/usr/bin/dolphin"), _arg(qss)))
     have = open(DROPIN, encoding="utf-8").read() if os.path.exists(DROPIN) else None
     _out("own", DROPIN)

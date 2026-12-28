@@ -1,4 +1,4 @@
-# my-kde design system
+# asya-kde design system
 
 This file holds the theme's design language: the rules every surface follows, the values they share,
 and how a change is checked before it counts as done. Read it before any visual work. `CLAUDE.md`
@@ -9,7 +9,7 @@ every choice below.
 
 ## 1. Principles
 
-1. **One source of values.** Colours, strengths, radii, fonts and sizes live in `palette/my-kde.json`.
+1. **One source of values.** Colours, strengths, radii, fonts and sizes live in `palette/asya-kde.json`.
    CSS, SVG, QML, INI and JSON are generated from it. A value written by hand in two places is a bug.
    QML reads it through the generated `Palette.js` (`Pal.c(name, background)`, `Pal.state`).
 2. **Quiet by default, colour only for meaning.** Large areas are dark (or soft grey in light),
@@ -27,7 +27,7 @@ every choice below.
   for title bars and toolbars, view `bg2`, menus, popups and tooltips `raised`), controls by their fill; separators keep their room. Only state marks a
   line: the focus ring, a focused field's accent edge, the rubber band, editor guides.
 
-## 2. Tokens (`palette/my-kde.json`)
+## 2. Tokens (`palette/asya-kde.json`)
 
 | Group | Tokens | Use |
 | --- | --- | --- |
@@ -47,9 +47,9 @@ every choice below.
 | State | Look | Where it comes from |
 | --- | --- | --- |
 | Rest | Flat controls (tool buttons, rows, bar items) draw nothing. Raised controls (push buttons, combos, fields) are `bg3` with a `border` hairline. | |
-| **Hover** | A fill of the text colour at `state.hover`, with the control's corner radius. **Never an outline**, never the accent. A raised control keeps its fill and its edge turns `border_strong`. | Union `--mk-hover`; Plasma `widgets/button.svg` `toolbutton-hover`; QML `Pal.state.hover`; Konsole tab CSS |
-| **Pressed / open** | The same fill at `state.press`. An open popup's button stays at this strength while the popup is open. | `--mk-press`, `toolbutton-pressed`, `Pal.state.press` |
-| **Selected** | As macOS (2026-12-21): a row in `selection`, the accent in full, its text `on_accent` white; grey `selection_inactive` with `fg` while its window is unfocused. Selected text: `text_selection`, text stays `fg`. Never outlined. | Union `--highlight-color`, `--mk-on-accent`; our QML rows `Pal.selected(highlightColor)`; Plasma lists (KRunner, clipboard, notifications) keep the quiet `tint` in `widgets/viewitem.svg`, as Plasma's own highlight is the tint |
+| **Hover** | A fill of the text colour at `state.hover`, with the control's corner radius. **Never an outline**, never the accent. A raised control keeps its fill and its edge turns `border_strong`. | Union `--ak-hover`; Plasma `widgets/button.svg` `toolbutton-hover`; QML `Pal.state.hover`; Konsole tab CSS |
+| **Pressed / open** | The same fill at `state.press`. An open popup's button stays at this strength while the popup is open. | `--ak-press`, `toolbutton-pressed`, `Pal.state.press` |
+| **Selected** | As macOS (2026-12-21): a row in `selection`, the accent in full, its text `on_accent` white; grey `selection_inactive` with `fg` while its window is unfocused. Selected text: `text_selection`, text stays `fg`. Never outlined. | Union `--highlight-color`, `--ak-on-accent`; our QML rows `Pal.selected(highlightColor)`; Plasma lists (KRunner, clipboard, notifications) keep the quiet `tint` in `widgets/viewitem.svg`, as Plasma's own highlight is the tint |
 | **Keyboard focus** | The accent: a 2 px ring (`--focus-outline`, the accent at `state.focus`, 80%) on controls, at least 3:1 against the ground in both variants (`check.py`); tool buttons draw it as a border, since Qt Widgets' tool buttons draw no outline and their focus fill alone matched the checked buttons beside them; in lists the selection tint follows the keyboard. In item views (Dolphin, file dialogs) the current item gets a faint accent frame only while it is not selected (Ctrl+arrows); a selected one has none, so every row of a selection looks the same (2026-12-14). The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
 | Disabled | Text `faint`, fields `bg2`, no hover. | |
 
@@ -81,7 +81,7 @@ Rules that follow from the table:
 - **Every control is a rounded rectangle with `radius.control` (6 px)**: buttons, tool buttons,
   icon-only buttons (2026-12-12: they were circles in apps), list rows, bar items, tiles. Items inside a
   control (menu rows, chips, spin buttons, the focus frame) take `radius.small`, check boxes `radius.tiny`.
-  No radius is written by hand: QML uses `{{radius_*}}`, Union CSS `var(--mk-radius-*)`.
+  No radius is written by hand: QML uses `{{radius_*}}`, Union CSS `var(--ak-radius-*)`.
 - **Pills and circles stay round** whatever the scale: radios, switches, slider and scroll handles,
   progress bars, the desktop dots.
 - **Thumbs and wells** (2026-12-21): a switch's, slider's or dial's thumb is the palette's `knob`
@@ -103,7 +103,7 @@ Rules that follow from the table:
   (the user's pick over the square).
 - **A tab's close is a small title bar button** (2026-12-21, the user: "every tab bar does as it
   likes"): a 16 px circle at `state.title_button` at rest too, hover or press on top, and a small x
-  inside it, Ion's `my-kde-button-close` (x from 5 to 11 on the 16 grid, 1.5 wide; its numbers are
+  inside it, Ion's `asya-kde-button-close` (x from 5 to 11 on the 16 grid, 1.5 wide; its numbers are
   `BUTTON_CLOSE_*` in `src/ion/sym_status_kit.py`, the one source). Each toolkit is reached its own
   way: Union names Ion's icon (it draws the close icon over the whole button and ignores
   `icon-size`), Konsole's too; JetBrains gets SVGs drawn from the same numbers; GTK cannot swap an app's
@@ -141,7 +141,7 @@ Rules that follow from the table:
   line (2026-12-16: in the window colour a maximised window met it with only the hairline between
   them, which read as a stray line) and no shadow (Plasma kept a bar's
   shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: system menu | desktop dots | active app | its menus (Global Menu) ...... usage | tray | Control Center | clock (macOS's menu bar, 2026-12-21; the clock was centred before, only the date and time since 2026-12-15).
-- **Separators** (`org.mykde.separator`, drawn by `_shared/Hairline.qml`) land on whole screen pixels,
+- **Separators** (`org.asyakde.separator`, drawn by `_shared/Hairline.qml`) land on whole screen pixels,
   `round(scale)` thick (2 at 1.8, as thick as the panel's edge; before 2026-12-15 the same line drew
   1 or 2 px by where it fell). One follows the system menu (none from 2026-12-16 to 2026-12-21, while
   the bar and the dock were one L).
@@ -166,7 +166,7 @@ Rules that follow from the table:
   0.7), each the app's own icon and name, and stay off the bar until they ask for attention.
 - **The mouse pointer** is macOS's (ful1e5's "macOS" cursors, black, the store's nearest,
   2026-12-21): not drawn from the palette, chosen once, a later pick of the user's stays.
-- **Task bar** (`org.mykde.tasks`, 2026-12-23): the top bar's twin on the bottom edge (`panel.height`, bg0
+- **Task bar** (`org.asyakde.tasks`, 2026-12-23): the top bar's twin on the bottom edge (`panel.height`, bg0
   glass). A pill per window as the clock's: rest 0.05, hover and press on top, the window in use at
   `state.task_active` with DemiBold text, a window that wants attention in `neutral` at 0.25, a
   minimised one at 0.7. At most `panel.task_width` wide; under 72 px the icon alone.
@@ -203,17 +203,17 @@ section 8.
 
 | Surface | Made by | Notes |
 | --- | --- | --- |
-| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | **No colour as a value**: write `var(--mk-…)`; `tokens.css` reads each from the KDE colour scheme (`UNION_SLOTS` in `tools/build.py`), because Union keeps an open window's widgets on the style they were first drawn with and only scheme colours follow a dark/light switch (2026-12-23). `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
+| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | **No colour as a value**: write `var(--ak-…)`; `tokens.css` reads each from the KDE colour scheme (`UNION_SLOTS` in `tools/build.py`), because Union keeps an open window's widgets on the style they were first drawn with and only scheme colours follow a dark/light switch (2026-12-23). `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
 | Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, and a missing file falls back to Breeze's drawing. The bar's frame (`widgets/panel-background.svg`) is filled with the variant's `bg0` itself, not the colour scheme's background, and has no edge line. `widgets/line` is Plasma's separator between a panel and the popup it opened (and between groups in KRunner and tray lists): ours draws nothing (2026-12-21; the panel colour from 2026-12-16 showed as a groove in KRunner once the bar and popups were glass; Breeze's light line before that). `widgets/menubaritem` draws the Global Menu's titles on the bar in the one hover, 3 px in from the bar's edges (2026-12-21; Breeze's was a full-height block in the highlight colour). `install.sh plasma` puts an empty file in our style for each of the installed default style's, so the tray and panel take Yaru from the icon theme (2026-12-14: Breeze's update, clipboard, volume and network icons showed there). Past that file, a name Yaru lacks still falls to Breeze's thin line drawing beside Yaru's: the tray's names (bell, Bluetooth, night light, Wi-Fi strength) are mapped onto Yaru's drawings in `yaru.py`'s `KDE_NAMES` (2026-12-15). Icons apps send to the tray as pictures (Freelens, Slack, Cloudflare WARP) are theirs: no theme reaches them, and unlike macOS's template images nothing makes them one colour; Teams has a one-colour icon of its own, which `apps` selects. `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
 | GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants). **libadwaita apps** (GTK4 GNOME tools, zenity) ignore Breeze GTK and KDE's `colors.css` (it names only `*_breeze` colours): the layer's GTK4-only part sets libadwaita's custom properties on `:root` from the palette (`--window-bg-color`, `--accent-bg-color`…, text on fills in the editor ground as in VS Code) and maps its corners, which it writes as numbers (18, 15, 12 px), onto our scale. `gtk.py` keeps that part out of GTK3's file, which cannot parse it |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, the title bar in the `header` tone; no shadow, no outline and no side or bottom frame (2026-12-16: KWin's border size `None`, its invisible resize borders stand outside the window) |
 | Terminal | Konsole scheme + its XMLGUI files, tabs by Union, toolbars trimmed (`src/konsole/konsole_ui.py`) | hover from `state.hover`, the open tab in the `selection` tint; the tab bar in the `header` tone, tabs only with two or more, a faint close x on each; one toolbar, New Tab and Split View as icons, never none (Konsole crashes on right-click without a toolbar) (2026-12-16) |
 | Alt+Tab | `src/switcher` QML | the one hover; the chosen preview in a light wash of the highlight |
-| Splash | `src/look-and-feel/contents/splash/Splash.qml` | the theme's mark (Ion's `my-kde-mark-symbolic`, a mask in `fg`) on `bg0`, a 2 px progress line in the accent; no spinner |
+| Splash | `src/look-and-feel/contents/splash/Splash.qml` | the theme's mark (Ion's `asya-kde-mark-symbolic`, a mask in `fg`) on `bg0`, a 2 px progress line in the accent; no spinner |
 | Window motion | KWin's own effects (`c_settings`) | macOS-like: Scale opens and closes, Magic Lamp minimises as a genie (2026-12-15) |
 | Editors | Kate theme, VS Code extension | token colours shared |
-| Icons | Ion, our own set (`src/ion/*.py`, built by `tools/ion.py`), with Ubuntu's Yaru 26.04 (`src/yaru/`) under it | every app in one 112 px frame on a 128 canvas with a 6-unit margin round it for its soft shadow (macOS's; until 2026-12-21 zero margin), the dark frame with a light graphite rim, only the inside changes; symbols on a 16 grid in the text colour, accent baked per variant, written as fills only with every cut a real hole and status parts named for GTK too, so KDE and GTK draw them alike on every ground (`outline.py`, `knockout.py`; a part in the window's colour standing in for a hole is a bug); folders, drives and file types share one folder and one page. Colours only from the palette's `icons` block; brand apps show their real logo in their maker's colours (`icons.brands`). Each variant's icon theme is an `index.theme`: Ion, then `my-kde-symbolic` (Yaru's monochrome icons in the text colour, made by `yaru.py`), the accent's Yaru themes, then Breeze and hicolor for names neither draws. Every round is checked by eye in both variants and at 16 px; `docs/ion/*.png` show them all |
+| Icons | Ion, our own set (`src/ion/*.py`, built by `tools/ion.py`), with Ubuntu's Yaru 26.04 (`src/yaru/`) under it | every app in one 112 px frame on a 128 canvas with a 6-unit margin round it for its soft shadow (macOS's; until 2026-12-21 zero margin), the dark frame with a light graphite rim, only the inside changes; symbols on a 16 grid in the text colour, accent baked per variant, written as fills only with every cut a real hole and status parts named for GTK too, so KDE and GTK draw them alike on every ground (`outline.py`, `knockout.py`; a part in the window's colour standing in for a hole is a bug); folders, drives and file types share one folder and one page. Colours only from the palette's `icons` block; brand apps show their real logo in their maker's colours (`icons.brands`). Each variant's icon theme is an `index.theme`: Ion, then `asya-kde-symbolic` (Yaru's monochrome icons in the text colour, made by `yaru.py`), the accent's Yaru themes, then Breeze and hicolor for names neither draws. Every round is checked by eye in both variants and at 16 px; `docs/ion/*.png` show them all |
 
 **Complementary is dark in both variants** (2026-12-13). Plasma's lock and logout screens draw with
 the Complementary set on the wallpaper or a black backdrop; a light Complementary made the light

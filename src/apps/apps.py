@@ -4,7 +4,7 @@ was there.
 
     apps.py apply STATE DIR PKG [VARIANT]
                                    DIR: the installed build/apps; PKG: the dark package name of the
-                                   accent (my-kde, my-kde-orange...), which names its files there;
+                                   accent (asya-kde, asya-kde-orange...), which names its files there;
                                    VARIANT: dark (default) or light, the bar a tray icon sits on
     apps.py restore STATE          every setting this changed, back as it was (the theme files
                                    go with the manifest, like every other file install.sh wrote)
@@ -17,7 +17,7 @@ plugin follows: "only the theme"):
   "themeVariant" is "system", so it follows Plasma's dark/light. Freelens rewrites its
   preferences from memory, so they are only changed while it is not running.
 - Teams for Linux (Flatpak or not): a user theme (theme.json + theme.css) in its themes folder,
-  selected with appearance.cssName "custom:my-kde", and appearance.followSystemTheme, so Teams'
+  selected with appearance.cssName "custom:asya-kde", and appearance.followSystemTheme, so Teams'
   own light/dark follows Plasma's too. The CSS sets Fluent UI's colour tokens, which Teams draws
   with; both variants are in it, picked by prefers-color-scheme. Teams reads it at start.
   Its tray icon is the one-colour one Teams ships (tray.iconType: "light", white, on the dark bar;
@@ -68,7 +68,7 @@ from safe_write import write_text  # noqa: E402
 
 HOME = os.path.expanduser("~")
 CONF = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
-THEME_ID = "my-kde"
+THEME_ID = "asya-kde"
 
 FREELENS = os.path.join(CONF, "Freelens")
 TEAMS = [os.path.join(CONF, "teams-for-linux"),
@@ -92,10 +92,10 @@ FIREFOXES = [   # folders that hold profiles.ini: the XDG one (Firefox 147 on), 
 ]
 FIREFOX_PROCS = ("firefox", "firefox-bin")
 FIREFOX_PREF = "toolkit.legacyUserProfileCustomizations.stylesheets"
-CSS_BEGIN, CSS_END = "/* my-kde begin: the window buttons */", "/* my-kde end */"
-JS_BEGIN, JS_END = "// my-kde begin: lets chrome/userChrome.css load (the window buttons)", "// my-kde end"
+CSS_BEGIN, CSS_END = "/* asya-kde begin: the window buttons */", "/* asya-kde end */"
+JS_BEGIN, JS_END = "// asya-kde begin: lets chrome/userChrome.css load (the window buttons)", "// asya-kde end"
 KEEPASSXC_ENTRY = "org.keepassxc.KeePassXC.desktop"
-KEEPASSXC_MARK = "X-MyKDE-Style=breeze"
+KEEPASSXC_MARK = "X-AsyaKDE-Style=breeze"
 KEEPASSXC = [os.path.join(CONF, "keepassxc", "keepassxc.ini"),
              os.path.join(HOME, ".var/app/org.keepassxc.KeePassXC/config/keepassxc/keepassxc.ini")]
 
@@ -160,7 +160,7 @@ def put(src, dst):
     if same_file(src, dst):
         return False
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    tmp = dst + ".my-kde.tmp"
+    tmp = dst + ".asya-kde.tmp"
     shutil.copyfile(src, tmp)
     os.replace(tmp, dst)
     out("write", dst)
@@ -257,7 +257,7 @@ def ini_set(path, group, key, value):
                 at -= 1
             lines.insert(at, "%s=%s" % (key, value))
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".my-kde.tmp"
+    tmp = path + ".asya-kde.tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     os.replace(tmp, path)
@@ -305,20 +305,20 @@ def freelens(state, src):
     store = os.path.join(FREELENS, "lens-user-store.json")
     data = load_json(store)
     if data is None:
-        out("warn", "Freelens: %s is not plain JSON; choose My KDE in Preferences > Personalization > Theme" % store)
+        out("warn", "Freelens: %s is not plain JSON; choose Asya KDE in Preferences > Personalization > Theme" % store)
         return
     prefs = data.get("preferences") if isinstance(data.get("preferences"), dict) else {}
     if prefs.get("theme") == THEME_ID and prefs.get("themeVariant") == "system":
         return
     if running("freelens"):
         out("warn", "Freelens is running and would write its old choice back: quit it (tray > Quit) "
-                    "and run this again, or choose My KDE in Preferences > Personalization > Theme")
+                    "and run this again, or choose Asya KDE in Preferences > Personalization > Theme")
         return
     changed = set_json(state, store, "freelens", "preferences.theme", THEME_ID, data)
     changed |= set_json(state, store, "freelens", "preferences.themeVariant", "system", data)
     if changed:
         save_json(store, data)
-        out("set", "Freelens: theme My KDE, following Plasma's dark/light")
+        out("set", "Freelens: theme Asya KDE, following Plasma's dark/light")
 
 
 def own_tray_icon(icon, variant):
@@ -348,7 +348,7 @@ def teams(state, src_css, src_json, variant):
         path = os.path.join(base, "config.json")
         data = load_json(path)
         if data is None:
-            out("warn", "Teams: %s is not plain JSON; choose My KDE in Settings > Theme" % path)
+            out("warn", "Teams: %s is not plain JSON; choose Asya KDE in Settings > Theme" % path)
             continue
         where = "teams:" + base
         changed = set_json(state, path, where, "appearance.cssName", "custom:" + THEME_ID, data)
@@ -359,7 +359,7 @@ def teams(state, src_css, src_json, variant):
             changed |= set_json(state, path, where, "tray.icon", icon, data)
         if changed:
             save_json(path, data, indent=2)
-            out("set", "Teams: theme My KDE, following Plasma's dark/light; a one-colour tray icon")
+            out("set", "Teams: theme Asya KDE, following Plasma's dark/light; a one-colour tray icon")
         if (changed or wrote) and running("teams-for-linux"):
             out("warn", "Teams is running: quit it (tray > Quit) and start it again to load the theme")
 
