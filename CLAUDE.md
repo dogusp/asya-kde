@@ -298,6 +298,9 @@ visible change of direction.
 - **Fonts: Ubuntu Sans and Ubuntu Sans Mono** (2026-12-14, the user asked for Ubuntu's official font
   everywhere; before that Inter and Geist Mono, 2026-12-10). Ubuntu 26.04's own files
   (`fonts-ubuntu` 0.869), bundled in `src/fonts/` with the Ubuntu Font Licence.
+  **Only our own copy counts** (2026-12-31): a program may bring, update and remove its own Ubuntu Sans,
+  and the theme withstands it (the user: that program does nothing wrong). A system copy deleted under
+  the running shell turned the clock into Arabic-looking glyphs; a fontconfig rule leaves those out.
 - **Icons: Ion, our own set** (2026-12-16, the user: "our own icon sets, like macOS; this is the
   heart of feeling like a separate operating system", end to end, "not a macOS copy"; supersedes
   the Yaru decision below). Drawn in code (`src/ion/*.py`, `tools/ion.py`), colours only from the

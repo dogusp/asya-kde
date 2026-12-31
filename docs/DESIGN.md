@@ -40,7 +40,7 @@ every choice below.
 | Radius | `popup` 10, `panel` 0 (the bar: square since 2026-12-15), `frame` 0 (a window's own frame: square since 2026-12-15), `window` 8 (cards, Alt+Tab), `tooltip` 6, `control` 6, `small` 4, `tiny` 3 | every corner in the theme is one of these (2026-12-12: the scale was 14/12/10/10/8 and some 30 corners were hand-written; the user found it too round) |
 | Space | `gutter` 10, `tolerance` 4 (logical px) | the content line every strip of a surface starts and ends on (section 6, Alignment) |
 | Opacity | `panel` 0.6 (light 0.92), `popup` 0.90 (light 0.94), `terminal` 0.85 (light 0.92) | macOS's glass over KWin's blur, always (2026-12-21: `AdaptiveTransparency` off); the light bar stays nearly opaque, the dark wallpaper turned it mid-grey |
-| Fonts | Ubuntu Sans (UI) 10/9 pt, Ubuntu Sans Mono 11 pt (code, numbers, file lists) | numbers that change sit in the monospace face, so they do not jitter |
+| Fonts | Ubuntu Sans (UI) 10/9 pt, Ubuntu Sans Mono 11 pt (code, numbers, file lists) | numbers that change sit in the monospace face, so they do not jitter; only the theme's own files count, a fontconfig rule leaves system copies out (2026-12-31) |
 
 ## 3. Interaction states
 

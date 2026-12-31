@@ -6,6 +6,8 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-31
+
 ### Fixed
 
 - The clock could turn into Arabic-looking signs after another program that brings its own Ubuntu Sans
