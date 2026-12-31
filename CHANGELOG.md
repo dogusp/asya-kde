@@ -6,6 +6,12 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The clock could turn into Arabic-looking signs after another program that brings its own Ubuntu Sans
+  was updated or removed: the shell had that copy open. The desktop now uses only the theme's own copy,
+  so other programs' fonts can come and go. `./install.sh --doctor` checks it.
+
 ## [3.0.0] - 2026-12-28
 
 ### Changed

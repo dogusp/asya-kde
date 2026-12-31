@@ -996,6 +996,38 @@ def check_system_paths():
         fail("install.sh --system's path checks: passed %s, wanted %s" % (sorted(passed - want), sorted(want - passed)))
 
 
+def check_font_copies():
+    # another package's Ubuntu Sans must never be picked: removed under the running shell, it left
+    # the clock in wrong glyphs (2026-12-31). Asks fontconfig itself, in a root of its own.
+    if not shutil.which("fc-list"):
+        print("check: fc-list is not installed, the font rule was not tried")
+        return
+    conf = os.path.join(ROOT, "build", "fonts", "60-asya-kde.conf")
+    fonts = os.path.join(ROOT, "src", "fonts")
+    with tempfile.TemporaryDirectory() as tmp:
+        ours = "/home/u/.local/share/fonts/asya-kde"
+        others = ["/usr/share/fonts/other-app", "/usr/local/share/fonts/asya-kde"]
+        for d in [ours] + others:
+            os.makedirs(tmp + d)
+            for f in os.listdir(fonts):
+                if f.endswith(".ttf"):
+                    shutil.copy(os.path.join(fonts, f), tmp + d + "/" + f.replace("[wdth,wght]", "-Variable"))
+        os.makedirs(tmp + "/etc")
+        for rule in (False, True):
+            shutil.copy(conf, tmp + "/etc/rule.conf")
+            with open(tmp + "/etc/fonts.conf", "w") as f:
+                f.write("<fontconfig>%s<cachedir>/cache%d</cachedir>%s</fontconfig>" % (
+                    "".join("<dir>%s</dir>" % d for d in [ours] + others), rule,
+                    "<include>/etc/rule.conf</include>" if rule else ""))
+            env = dict(os.environ, FONTCONFIG_SYSROOT=tmp, FONTCONFIG_FILE="/etc/fonts.conf")
+            r = subprocess.run(["fc-list", ":", "file"], capture_output=True, text=True, env=env)
+            seen = {os.path.dirname(line.split(": ")[0]).replace(tmp, "") for line in r.stdout.splitlines() if line}
+            want = {ours} if rule else {ours} | set(others)
+            if seen != want:
+                fail("fontconfig %s the font rule finds Ubuntu Sans in %s, wanted %s %s" % (
+                    "with" if rule else "without", sorted(seen), sorted(want), r.stderr.strip()))
+
+
 def check_panel_order():
     # panel_order.py: each section's asyaKdeOrder becomes its AppletOrder and goes, also when an
     # earlier section gains its AppletOrder line (it dropped another section's line before)
@@ -1356,6 +1388,7 @@ def main():
             changed = sorted(k for k in set(first) | set(second) if first.get(k) != second.get(k))
             fail("build is not deterministic, these differ between two runs: " + ", ".join(changed[:10]))
         check_output()
+        check_font_copies()
         check_plasma_widgets()
         check_klipper_held()
         check_cursor_output()

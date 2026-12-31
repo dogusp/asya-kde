@@ -1662,10 +1662,20 @@ def build_fonts(p):
     # Rendering for a dark screen at a fractional scale: greyscale anti-aliasing (no colour fringes
     # on light-on-dark text) and slight hinting (keeps the shapes of Ubuntu Sans and Ubuntu Sans Mono, only
     # snaps heights). Written for fontconfig, so every toolkit renders the same.
+    # Other packages bring the same typefaces. When an update removed the copy the running shell had
+    # open, Qt fell back to another font's glyph numbers and drew them with the old font's shapes: the
+    # clock turned into Arabic-looking signs. Only the theme's own copy counts, so theirs can come and go.
     write(os.path.join(BUILD, "fonts", "60-%s.conf" % p["name"]), """<?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-<!-- %(name)s: font rendering. Installed and removed by install.sh. -->
+<!-- %(name)s: fonts and their rendering. Installed and removed by install.sh. -->
 <fontconfig>
+  <!-- the theme's own Ubuntu Sans only: a system copy can vanish under running programs -->
+  <selectfont>
+    <rejectfont>
+      <glob>/usr/share/fonts/*UbuntuSans*</glob>
+      <glob>/usr/local/share/fonts/*UbuntuSans*</glob>
+    </rejectfont>
+  </selectfont>
   <match target="font">
     <edit name="antialias" mode="assign"><bool>true</bool></edit>
     <edit name="hinting" mode="assign"><bool>true</bool></edit>

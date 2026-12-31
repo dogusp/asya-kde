@@ -2192,6 +2192,13 @@ PY
         grep -qxF "$fam" <<< "$fams" || { doc_bad "font $fam is not found by fontconfig: ./install.sh fonts"; off=1; }
     done
     (( off )) || ok "Ubuntu Sans and Ubuntu Sans Mono are found"
+    # another package's copy can vanish in an update, and the running shell then draws wrong glyphs
+    local copies; copies="$(fc-list "Ubuntu Sans" file 2>/dev/null; fc-list "Ubuntu Sans Mono" file 2>/dev/null)"
+    if grep -qE '^/usr/(local/)?share/fonts/' <<< "$copies"; then
+        doc_bad "a system copy of Ubuntu Sans is in use beside the theme's: ./install.sh fonts"
+    else
+        ok "only the theme's own Ubuntu Sans is in use"
+    fi
 
     CURRENT="follow"
     if [[ -e "$CONF/systemd/user/asya-kde-follow.path" ]]; then
